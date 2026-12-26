@@ -28,7 +28,6 @@ include cli/zsh/BUILD.mk
 
 cli: \
 	o/cli/bash/built.fat \
-	o/cli/bc/built.fat \
 	o/cli/coreutils/built.fat \
 	o/cli/dash/built.fat \
 	o/cli/diffutils/built.fat \
