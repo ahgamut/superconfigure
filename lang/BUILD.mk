@@ -7,7 +7,6 @@ include lang/tcl/BUILD.mk
 
 lang: \
 	o/lang/lua/built.fat \
-	o/lang/php/built.fat \
 	o/lang/python/built.fat \
 	o/lang/tcl/built.fat
 
