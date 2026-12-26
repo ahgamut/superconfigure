@@ -27,7 +27,6 @@ include cli/xpdf/BUILD.mk
 include cli/zsh/BUILD.mk
 
 cli: \
-	o/cosmo-repo/cli/built.fat\
 	o/cli/bash/built.fat \
 	o/cli/bc/built.fat \
 	o/cli/coreutils/built.fat \
