@@ -25,7 +25,7 @@ install_dep(){
     elif grep --quiet --ignore-case --extended-regexp "debian|devuan|ubuntu" /etc/os-release; then
         # sudo apt update
         sudo apt install -y build-essential ca-certificates libssl-dev\
-            qemu-user-static\
+            qemu-user-binfmt\
             texinfo groff libtool\
             cmake ninja-build bison flex zip lzip\
             pkg-config autoconf re2c\
