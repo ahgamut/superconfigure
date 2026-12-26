@@ -67,7 +67,7 @@ fi
 
 # cosmo
 if [ ! -d cosmopolitan ]; then
-    git clone https://github.com/jart/cosmopolitan --depth=1
+    git clone -b superconf --depth=1 https://github.com/ahgamut/cosmopolitan
 fi
 
 if [ "$(uname -m)" = "aarch64" ]; then
