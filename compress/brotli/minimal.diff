@@ -1,0 +1,20 @@
+--- brotli-1.2.1/scripts/libbrotlidec.pc.in	2026-12-25 23:05:04.657218696 -0600
++++ -	2026-12-25 23:05:16.641409844 -0600
+@@ -7,6 +7,6 @@
+ URL: https://github.com/google/brotli
+ Description: Brotli decoder library
+ Version: @PACKAGE_VERSION@
+-Libs: -L${libdir} -lbrotlidec
++Libs: -L${libdir} -lbrotlidec -lbrotlicommon
+ Requires.private: libbrotlicommon >= 1.2.0
+ Cflags: -I${includedir}
+--- brotli-1.2.1/scripts/libbrotlienc.pc.in	2026-10-21 08:10:51.000000000 -0500
++++ -	2026-12-25 23:05:43.251360407 -0600
+@@ -7,6 +7,6 @@
+ URL: https://github.com/google/brotli
+ Description: Brotli encoder library
+ Version: @PACKAGE_VERSION@
+-Libs: -L${libdir} -lbrotlienc
++Libs: -L${libdir} -lbrotlienc -lbrotlicommon
+ Requires.private: libbrotlicommon >= 1.2.0
+ Cflags: -I${includedir}
