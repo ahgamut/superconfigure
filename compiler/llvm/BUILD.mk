@@ -1,7 +1,7 @@
 
 LLVM_SRC := https://github.com/llvm/llvm-project/archive/refs/tags/llvmorg-23.1.7.tar.gz
 LLVM_DEPS := cosmo-repo/base
-LLVM_BINS := clang-23 clang-format llc
+LLVM_BINS := clang-23 clang-format llc 
 
 $(eval $(call DOWNLOAD_SOURCE,compiler/llvm,$(LLVM_SRC)))
 $(eval $(call SPECIFY_DEPS,compiler/llvm,$(LLVM_DEPS)))
