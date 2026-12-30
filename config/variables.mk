@@ -12,7 +12,7 @@ endif
 
 MKDIR:=$(shell which mkdir) -p
 
-DL_DEFAULT := $(BASELOC)/config/cached_dl.sh
+DL_DEFAULT := $(BASELOC)/config/default_dl.sh
 # if DL_FILE is not provided, this will error out
 
 CHECK_DEFAULT := $(BASELOC)/config/check_sha.sh
