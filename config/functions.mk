@@ -22,6 +22,6 @@ o/$(1)/configured.x86_64: CONFIG_COMMAND = cmake -G Ninja $(BASELOC)/o/$(1)/$(no
 o/$(1)/configured.aarch64: CONFIG_COMMAND = cmake -G Ninja $(BASELOC)/o/$(1)/$(notdir $(1))*/ $(3)
 o/$(1)/built.x86_64: BUILD_COMMAND = ninja -j$(MAXPROC)
 o/$(1)/built.aarch64: BUILD_COMMAND = ninja -j$(MAXPROC)
-o/$(1)/installed.x86_64: INSTALL_COMMAND = ninja install -j$(MAXPROC)
-o/$(1)/installed.aarch64: INSTALL_COMMAND = ninja install -j$(MAXPROC)
+o/$(1)/installed.x86_64: INSTALL_COMMAND = ninja install
+o/$(1)/installed.aarch64: INSTALL_COMMAND = ninja install
 endef
