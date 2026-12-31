@@ -1,6 +1,6 @@
 
 # Documentation: https://libtiff.gitlab.io/libtiff/
-LIBTIFF_SRC := https://gitlab.com/libtiff/libtiff/-/archive/v4.6.0/libtiff-v4.6.0.tar.gz
+LIBTIFF_SRC := https://gitlab.com/libtiff/libtiff/-/archive/v4.7.2/libtiff-v4.7.2.tar.gz
 
 LIBTIFF_CONFIG_ARGS = --enable-static --disable-shared\
     --disable-rpath --disable-tools --disable-contrib\
