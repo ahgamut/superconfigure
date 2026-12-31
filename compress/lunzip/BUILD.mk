@@ -1,5 +1,5 @@
 
-LUNZIP_SRC := https://download.savannah.gnu.org/releases/lzip/lunzip/lunzip-1.14.tar.gz
+LUNZIP_SRC := https://download.savannah.gnu.org/releases/lzip/lunzip/lunzip-1.16.tar.gz
 
 $(eval $(call DOWNLOAD_SOURCE,compress/lunzip,$(LUNZIP_SRC)))
 
