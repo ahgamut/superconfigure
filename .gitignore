@@ -7,6 +7,7 @@ cosmos/
 o/
 results/
 cosmopolitan/
+.cache/
 compiler/gcc-11.2-patched/gcc/
 cli/berry-lang/berry
 python/cpy311-datasette/datasette
