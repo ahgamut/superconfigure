@@ -1,5 +1,5 @@
 
-LIBPSL_SRC := https://github.com/rockdaboot/libpsl/releases/download/0.21.5/libpsl-0.21.5.tar.gz
+LIBPSL_SRC := https://github.com/rockdaboot/libpsl/releases/download/0.23.3/libpsl-0.23.3.tar.gz
 
 LIBPSL_CONFIG_ARGS = --disable-shared --enable-static\
 					 --prefix=$$(COSMOS)\
