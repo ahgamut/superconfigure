@@ -1,5 +1,5 @@
 
-LZIP_SRC := https://download.savannah.gnu.org/releases/lzip/lzip-1.24.tar.gz
+LZIP_SRC := https://download.savannah.gnu.org/releases/lzip/lzip-1.26.tar.gz
 
 $(eval $(call DOWNLOAD_SOURCE,compress/lzip,$(LZIP_SRC)))
 
