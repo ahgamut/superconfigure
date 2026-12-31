@@ -1,0 +1,12 @@
+--- libssh2-1.11.1/src/libssh2_setup.h
++++ libssh2-1.11.1/src/libssh2_setup.h
+@@ -100,4 +100,9 @@
+ 
+ #endif /* _WIN32 */
+ 
++#ifdef __COSMOPOLITAN__
++typedef unsigned char u_char;
++typedef unsigned int u_int;
++#endif
++
+ #endif /* LIBSSH2_SETUP_H */
