@@ -1,5 +1,5 @@
 
-PINENTRY_SRC := https://gnupg.org/ftp/gcrypt/pinentry/pinentry-1.3.1.tar.bz2
+PINENTRY_SRC := https://gnupg.org/ftp/gcrypt/pinentry/pinentry-1.3.3.tar.bz2
 
 PINENTRY_DEPS := lib/npth lib/libgpg-error lib/libgcrypt \
 	lib/libksba lib/libassuan lib/ncurses
@@ -8,8 +8,7 @@ PINENTRY_CONFIG_ARGS = --prefix="$$(COSMOS)"\
 					CFLAGS="-Os -I$$(COSMOS)/include/ncurses" \
 					LIBCURSES="-lncursesw -ltinfow"\
 					LIBNCURSES="-lncursesw -ltinfow"\
-					--enable-static --disable-shared \
-					--without-pic --disable-doc \
+					--disable-doc \
 					--disable-pinentry-tty \
 					--disable-pinentry-efl \
 					--disable-pinentry-gtk2 \
