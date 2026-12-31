@@ -1,5 +1,5 @@
 
-JANSSON_SRC := https://github.com/akheron/jansson/releases/download/v2.14/jansson-2.14.tar.bz2
+JANSSON_SRC := https://github.com/akheron/jansson/releases/download/v2.15.1/jansson-2.15.1.tar.bz2
 
 JANSSON_CONFIG_ARGS = --disable-shared --enable-static\
     --prefix=$$(COSMOS)\
