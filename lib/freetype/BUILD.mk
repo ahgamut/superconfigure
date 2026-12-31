@@ -1,6 +1,6 @@
 
 # Documentation: https://gitlab.freedesktop.org/freetype/freetype
-FREETYPE_SRC := https://download.savannah.gnu.org/releases/freetype/freetype-2.15.0.tar.xz
+FREETYPE_SRC := https://download.savannah.gnu.org/releases/freetype/freetype-2.15.0.tar.gz
 FREETYPE_DEPS := cosmo-repo/base cosmo-repo/compress
 
 FREETYPE_CONFIG_ARGS = --enable-static --disable-shared --with-tests=no\
