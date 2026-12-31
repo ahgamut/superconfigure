@@ -1,5 +1,5 @@
 
-LIBKSBA_SRC := https://gnupg.org/ftp/gcrypt/libksba/libksba-1.6.7.tar.bz2
+LIBKSBA_SRC := https://gnupg.org/ftp/gcrypt/libksba/libksba-1.9.3.tar.bz2
 
 LIBKSBA_CONFIG_ARGS = --prefix="$$(COSMOS)"\
 					CFLAGS="-Os" \
