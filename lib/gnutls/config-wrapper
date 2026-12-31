@@ -14,13 +14,13 @@ export GOBJECT_LIBS=""
     --with-gnu-ld --disable-cxx\
     --disable-nls --disable-rpath --disable-tests\
     --disable-hardware-acceleration --disable-padlock\
-    --disable-libdane --disable-guile\
+    --disable-libdane\
     --disable-bash-tests --disable-doc\
     --without-p11-kit --without-tpm --without-tpm2\
-    --with-included-libtasn1 --with-included-unistring\
-    --enable-fat --without-zstd\
+    --with-included-unistring\
+    --without-zstd\
     --with-default-trust-store-file="$COSMOS/share"/ssl/certs/ca-certificates.crt \
     --with-default-trust-store-dir="$COSMOS/share"/ssl/certs \
     --with-default-trust-store-dir="$COSMOS/share"/ssl/default.crl \
     --with-unbound-root-key-file="$COSMOS/share"/unbound/root.key \
-    CFLAGS="-Os"
+    CPPFLAGS="-D_COSMO_SOURCE" CFLAGS="-Os"
