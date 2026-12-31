@@ -1,5 +1,5 @@
 
-LIBGPG_ERROR_SRC := https://gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-1.51.tar.bz2
+LIBGPG_ERROR_SRC := https://gnupg.org/ftp/gcrypt/libgpg-error/libgpg-error-1.62.tar.bz2
 
 LIBGPG_ERROR_CONFIG_ARGS = --prefix="$$(COSMOS)"\
 					CFLAGS="-Os" \
