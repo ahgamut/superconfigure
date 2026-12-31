@@ -1,7 +1,6 @@
-diff -r --unified ninja-1.11.1a/src/disk_interface.cc ninja-1.11.1/src/disk_interface.cc
---- ninja-1.11.1a/src/disk_interface.cc	2022-08-30 19:47:02.000000000 +0000
-+++ ninja-1.11.1/src/disk_interface.cc	2023-12-05 00:00:02.710477435 +0000
-@@ -258,11 +258,10 @@
+--- ninja-1.13.2/src/disk_interface.cc
++++ ninja-1.13.2/src/disk_interface.cc
+@@ -290,11 +290,10 @@
  FileReader::Status RealDiskInterface::ReadFile(const string& path,
                                                 string* contents,
                                                 string* err) {
@@ -17,20 +16,21 @@ diff -r --unified ninja-1.11.1a/src/disk_interface.cc ninja-1.11.1/src/disk_inte
  }
  
  int RealDiskInterface::RemoveFile(const string& path) {
-@@ -308,13 +307,10 @@
+@@ -340,13 +339,10 @@
    }
  #else
    if (remove(path.c_str()) < 0) {
 -    switch (errno) {
 -      case ENOENT:
-+      if(errno == ENOENT)
-         return 1;
+-        return 1;
 -      default:
 -        Error("remove(%s): %s", path.c_str(), strerror(errno));
 -        return -1;
 -    }
-+      Error("remove(%s): %s", path.c_str(), strerror(errno));
-+      return -1;
++    if (errno == ENOENT)
++      return 1;
++    Error("remove(%s): %s", path.c_str(), strerror(errno));
++    return -1;
    }
  #endif
    return 0;
