@@ -1,5 +1,5 @@
 
-7Z_SRC := https://github.com/ip7z/7zip/releases/download/26.01/7z2601-src.tar.xz
+7Z_SRC := https://github.com/ip7z/7zip/releases/download/26.07/7z2607-src.tar.xz
 
 $(eval $(call DOWNLOAD_SOURCE,compress/7z,$(7Z_SRC)))
 

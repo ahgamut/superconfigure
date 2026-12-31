@@ -1,17 +1,14 @@
 --- 7z-src/CPP/Build.mak	2026-05-24 08:43:36.098286119 +0000
 +++ -	2026-05-24 09:10:14.272408170 +0000
-@@ -74,11 +74,9 @@
+@@ -80,7 +80,7 @@
+ CFLAGS = $(CFLAGS) -nologo $(CFLAGS_c_switch) $(CFLAGS_WARN_LEVEL) -WX -EHsc -Gy -GR- -GF
+ 
  !IF "$(CC)" == "clang-cl"
- 
- CFLAGS = $(CFLAGS) \
--  -Werror \
-   -Wall \
-   -Wextra \
--  -Weverything \
--  -Wfatal-errors \
-+  -Weverything
- 
+-CFLAGS = $(CFLAGS) -Werror -Wall -Wextra -Weverything -Wfatal-errors
++CFLAGS = $(CFLAGS) -Wall -Wextra -Weverything
  !ENDIF
+ 
+ # !IFDEF MY_DYNAMIC_LINK
  
 --- 7z-src/CPP/7zip/7zip_gcc.mak	2026-05-24 08:43:36.110286103 +0000
 +++ -	2026-05-24 09:10:42.307582718 +0000
@@ -140,8 +137,8 @@ diff -urN old/CPP/7zip/UI/Client7z/Client7z.cpp 7z-src/CPP/7zip/UI/Client7z/Clie
 diff -urN old/CPP/7zip/UI/Common/ArchiveExtractCallback.cpp 7z-src/CPP/7zip/UI/Common/ArchiveExtractCallback.cpp
 --- old/CPP/7zip/UI/Common/ArchiveExtractCallback.cpp	2025-08-02 18:42:00.000000000 +0000
 +++ 7z-src/CPP/7zip/UI/Common/ArchiveExtractCallback.cpp	2026-05-24 08:28:02.475516446 +0000
-@@ -1465,7 +1465,7 @@
-   
+@@ -1605,7 +1605,7 @@
+   // printf("\n GetExtractStream Create_ALWAYS_or_Open_ALWAYS : %s\n", fullProcessedPath.Ptr());
    if (!_outFileStreamSpec->Create_ALWAYS_or_Open_ALWAYS(fullProcessedPath, !_isSplit))
    {
 -    // if (::GetLastError() != ERROR_FILE_EXISTS || !isSplit)
