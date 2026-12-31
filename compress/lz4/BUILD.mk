@@ -1,5 +1,5 @@
 
-LZ4_SRC := https://github.com/lz4/lz4/archive/refs/tags/v1.9.4.tar.gz
+LZ4_SRC := https://github.com/lz4/lz4/releases/download/v1.12.0/lz4-1.12.0.tar.gz
 
 $(eval $(call DOWNLOAD_SOURCE,compress/lz4,$(LZ4_SRC)))
 
