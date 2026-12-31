@@ -1,23 +1,21 @@
-diff -urN openssl-openssl-3.6.2/providers/implementations/rands/seeding/rand_unix.c other/providers/implementations/rands/seeding/rand_unix.c
---- openssl-openssl-3.6.2/providers/implementations/rands/seeding/rand_unix.c	2026-04-07 12:17:57.000000000 +0000
-+++ -	2026-05-24 01:41:01.483677818 +0000
-@@ -46,6 +46,10 @@
- #endif
- #endif
+--- openssl-4.1.1/providers/implementations/rands/seeding/rand_unix.c
++++ openssl-4.1.1/providers/implementations/rands/seeding/rand_unix.c
+@@ -21,6 +21,10 @@
+ #include "internal/nelem.h"
+ #include "prov/seeding.h"
  
 +#if defined(__COSMOPOLITAN__)
 +#include "libc/calls/calls.h"
 +#endif
 +
- #if (defined(OPENSSL_SYS_UNIX) && !defined(OPENSSL_SYS_VXWORKS)) \
-     || defined(__DJGPP__)
- #include <sys/types.h>
-@@ -387,8 +391,11 @@
+ #ifndef OPENSSL_SYS_UEFI
+ #ifdef __linux
+ #include <sys/syscall.h>
+@@ -387,8 +391,10 @@
  #endif
  #endif /* !__DragonFly__ && !__NetBSD__ && !__FreeBSD__ */
  
 +#if defined(__COSMOPOLITAN__)
-+#pragma message "using cosmo getrandom"
 +    return getrandom(buf, buflen, 0);
      /* Linux supports this since version 3.17 */
 -#if defined(__linux) && defined(__NR_getrandom)
