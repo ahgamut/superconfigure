@@ -1,4 +1,4 @@
---- fribidi-1.0.14/doc/Makefile.am	2024-04-25 03:44:01.000000000 +0000
+--- fribidi-1.0.18/doc/Makefile.am	2024-04-25 03:44:01.000000000 +0000
 +++ -	2024-05-07 12:49:22.425648958 +0000
 @@ -45,11 +45,8 @@
  	@$(RM) $(headers)
@@ -14,3 +14,13 @@
  	@touch $@
  
  -include $(top_srcdir)/git.mk
+--- fribidi-1.0.18/bin/Makefile.am	2026-01-01 00:00:00.000000000 +0000
++++ -	2026-01-01 00:00:00.000000000 +0000
+@@ -16,7 +16,7 @@
+ LDADD = $(top_builddir)/lib/libfribidi.la
+ 
+-dist_man_MANS = $(bin_PROGRAMS:=.1)
++dist_man_MANS =
+ MAINTAINERCLEANFILES = $(man1)
+ 
+ man1 = $(dist_man_MANS)

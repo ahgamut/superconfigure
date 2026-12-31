@@ -1,5 +1,5 @@
 
-FRIBIDI_SRC := https://github.com/fribidi/fribidi/archive/refs/tags/v1.0.14.tar.gz
+FRIBIDI_SRC := https://github.com/fribidi/fribidi/archive/refs/tags/v1.0.18.tar.gz
 
 $(eval $(call DOWNLOAD_SOURCE,lib/fribidi,$(FRIBIDI_SRC)))
 
