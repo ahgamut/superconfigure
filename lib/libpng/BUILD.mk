@@ -1,4 +1,4 @@
-LIBPNG_SRC := https://download.sourceforge.net/libpng/libpng-1.6.43.tar.gz
+LIBPNG_SRC := https://sourceforge.net/projects/libpng/files/libpng16/1.6.59/libpng-1.6.59.tar.gz/download
 
 LIBPNG_CONFIG_ARGS = --prefix=$$(COSMOS)\
     --disable-shared --enable-static\
