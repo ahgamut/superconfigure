@@ -1,12 +1,12 @@
 TESSERACT_SRC := https://github.com/tesseract-ocr/tesseract/archive/refs/tags/5.5.0.tar.gz
 TESSERACT_DEPS := lib/libpng lib/giflib lib/libjpeg\
-	lib/libtiff lib/libwebp cosmo-repo/base\
+	lib/libtiff cosmo-repo/base\
 	lib/leptonica
 
 TESSERACT_CONFIG_ARGS = --prefix=$$(COSMOS) \
 	CFLAGS="-Os -Wno-implicit-function-declaration" \
 	LEPTONICA_CFLAGS="-I$$(COSMOS)/include -I$$(COSMOS)/include/leptonica"\
-	LEPTONICA_LIBS="-L$$(COSMOS)/lib -lleptonica -lgif -lpng -ljpeg -ltiff -lwebp"\
+	LEPTONICA_LIBS="-L$$(COSMOS)/lib -lleptonica -lgif -lpng -ljpeg -ltiff"\
 	--disable-shared\
 	--enable-static\
 	--disable-tessdata-prefix\
