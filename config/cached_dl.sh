@@ -22,10 +22,10 @@ cached_wget () {
         ext0="${fname##*.}"
         ext1="${RESULT##*.}"
     done
-    if ! [ -f "$HOME/.cache/$fname" ]; then
-        wget -q -O "$HOME/.cache/$fname" "$URL"
+    if ! [ -f "$BASELOC/.cache/$fname" ]; then
+        wget -q -O "$BASELOC/.cache/$fname" "$URL"
     fi
-    cp "$HOME/.cache/$fname" "$RESULT"
+    cp "$BASELOC/.cache/$fname" "$RESULT"
 }
 
 case "$URL" in
