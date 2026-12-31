@@ -1,6 +1,6 @@
 
 
-MPFR_SRC := https://mirrors.ocf.berkeley.edu/gnu/mpfr/mpfr-4.2.0.tar.xz 
+MPFR_SRC := https://www.mpfr.org/mpfr-current/mpfr-4.2.2.tar.gz
 
 MPFR_CONFIG_ARGS = --prefix=$$(COSMOS)\
     --disable-shared --disable-dependency-tracking --disable-silent-rules
