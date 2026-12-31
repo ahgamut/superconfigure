@@ -29,6 +29,7 @@ include lib/libpng/BUILD.mk
 include lib/libpsl/BUILD.mk
 include lib/libsodium/BUILD.mk
 include lib/libssh2/BUILD.mk
+include lib/libtasn1/BUILD.mk
 include lib/libtiff/BUILD.mk
 include lib/libunistring/BUILD.mk
 include lib/libuuid/BUILD.mk
@@ -64,6 +65,7 @@ lib:\
 	o/lib/libpng/built.fat\
 	o/lib/libpsl/built.fat\
 	o/lib/libssh2/built.fat\
+	o/lib/libtasn1/built.fat\
 	o/lib/libtiff/built.fat\
 	o/lib/libunistring/built.fat\
 	o/lib/libuuid/built.fat\
