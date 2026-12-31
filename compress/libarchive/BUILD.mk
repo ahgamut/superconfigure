@@ -1,5 +1,5 @@
 
-LIBARCHIVE_SRC := https://github.com/libarchive/libarchive/releases/download/v3.8.0/libarchive-3.8.0.tar.gz
+LIBARCHIVE_SRC := https://github.com/libarchive/libarchive/releases/download/v3.8.12/libarchive-3.8.12.tar.gz
 
 LIBARCHIVE_CONFIG_ARGS = -DCMAKE_INSTALL_PREFIX=$$(COSMOS)\
 	-DENABLE_ACL=OFF -DENABLE_XATTR=OFF\
