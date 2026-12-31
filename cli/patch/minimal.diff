@@ -1,0 +1,10 @@
+--- patch-2.8.1/src/safe.h
++++ patch-2.8.1/src/safe.h
+@@ -23,7 +23,7 @@
+    AT_FDCWD.  Normally the value is -1, but it is -2 on perverse
+    platforms where AT_FDCWD == -1.  */
+ 
+-enum { DIRFD_INVALID = -1 - (AT_FDCWD == -1) };
++#define DIRFD_INVALID (-1 - (AT_FDCWD == -1))
+ 
+ extern bool unsafe;
