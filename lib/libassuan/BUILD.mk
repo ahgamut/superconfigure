@@ -1,4 +1,4 @@
-LIBASSUAN_SRC := https://gnupg.org/ftp/gcrypt/libassuan/libassuan-3.0.1.tar.bz2
+LIBASSUAN_SRC := https://gnupg.org/ftp/gcrypt/libassuan/libassuan-3.0.2.tar.bz2
 
 LIBASSUAN_DEPS := lib/npth lib/libgpg-error lib/libgcrypt lib/libksba
 
@@ -6,7 +6,6 @@ LIBASSUAN_CONFIG_ARGS = --prefix="$$(COSMOS)"\
 					CFLAGS="-Os" \
 					--enable-static --disable-shared \
 					--without-pic \
-					--disable-asm --disable-dev-random \
 					--disable-doc
 
 $(eval $(call DOWNLOAD_SOURCE,lib/libassuan,$(LIBASSUAN_SRC)))
