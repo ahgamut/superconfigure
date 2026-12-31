@@ -1,5 +1,5 @@
 
-LIBEXPAT_SRC := https://github.com/libexpat/libexpat/releases/download/R_2_5_0/expat-2.5.0.tar.gz 
+LIBEXPAT_SRC := https://github.com/libexpat/libexpat/releases/download/R_2_11_0/expat-2.11.0.tar.gz
 
 LIBEXPAT_CONFIG_ARGS =  --enable-static --disable-shared\
     --without-pic --with-gnu-ld\
