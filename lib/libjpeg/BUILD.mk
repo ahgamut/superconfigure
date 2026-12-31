@@ -1,6 +1,6 @@
 
 # Independent JPEG Group http://www.ijg.org/
-LIBJPEG_SRC := http://www.ijg.org/files/jpegsrc.v9f.tar.gz
+LIBJPEG_SRC := https://www.ijg.org/files/jpegsrc.v10.tar.gz
 
 LIBJPEG_CONFIG_ARGS = --enable-static --disable-shared\
     --prefix=$(COSMOS) --sysconfdir=$(COSMOS)/etc --datarootdir=$(COSMOS)/share\
