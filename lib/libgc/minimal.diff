@@ -1,7 +1,6 @@
-diff -urN ./gc-8.2.4/include/private/gcconfig.h /home/ahgamut/sources/gc-8.2.4/include/private/gcconfig.h
---- ./gc-8.2.4/include/private/gcconfig.h	2023-05-26 18:56:18.000000000 +0000
-+++ ./gc-8.2.4/include/private/gcconfig.h	    2023-11-09 05:30:49.391450600 +0000
-@@ -712,6 +712,18 @@
+--- ./gc-8.2.12/include/private/gcconfig.h
++++ ./gc-8.2.12/include/private/gcconfig.h
+@@ -726,6 +726,18 @@
  #   define mach_type_known
  # endif
  
@@ -20,19 +19,18 @@ diff -urN ./gc-8.2.4/include/private/gcconfig.h /home/ahgamut/sources/gc-8.2.4/i
  /* Feel free to add more clauses here */
  
  /* Or manually define the machine type here.  A machine type is         */
-diff -urN ./gc-8.2.4/os_dep.c /home/ahgamut/sources/gc-8.2.4/os_dep.c
---- ./gc-8.2.4/os_dep.c	2023-05-26 18:56:18.000000000 +0000
-+++ ./gc-8.2.4/os_dep.c 2023-11-09 06:47:00.268139541 +0000
-@@ -1088,7 +1088,7 @@
+--- ./gc-8.2.12/os_dep.c
++++ ./gc-8.2.12/os_dep.c
+@@ -1107,7 +1107,7 @@
  
- #endif /* HPUX_STACK_BOTTOM */
+ #endif /* HPUX_STACKBOTTOM */
  
 -#ifdef LINUX_STACKBOTTOM
 +#if 0 && defined(LINUX_STACKBOTTOM)
  
  # include <sys/types.h>
  # include <sys/stat.h>
-@@ -1224,7 +1224,7 @@
+@@ -1243,7 +1243,7 @@
    }
  #endif /* FREEBSD_STACKBOTTOM */
  
@@ -41,14 +39,14 @@ diff -urN ./gc-8.2.4/os_dep.c /home/ahgamut/sources/gc-8.2.4/os_dep.c
    ptr_t GC_get_main_stack_base(void)
    {
      return STACKBOTTOM;
-@@ -1268,18 +1268,18 @@
+@@ -1287,18 +1287,18 @@
  #   endif
    }
  # define GET_MAIN_STACKBASE_SPECIAL
--#elif !defined(AMIGA) && !defined(HAIKU) && !defined(OS2) \
-+#elif 0 && !defined(AMIGA) && !defined(HAIKU) && !defined(OS2) \
-       && !defined(MSWIN32) && !defined(MSWINCE) && !defined(CYGWIN32) \
-       && !defined(GC_OPENBSD_THREADS) \
+-#elif !defined(AMIGA) && !defined(OS2) && !defined(MSWIN32) \
++#elif 0 && !defined(AMIGA) && !defined(OS2) && !defined(MSWIN32) \
+       && !defined(MSWINCE) && !defined(CYGWIN32) \
+       && !defined(GC_OPENBSD_THREADS) && !defined(SERENITY) \
        && (!defined(GC_SOLARIS_THREADS) || defined(_STRICT_STDC))
  
 -# if (defined(HAVE_PTHREAD_ATTR_GET_NP) || defined(HAVE_PTHREAD_GETATTR_NP)) \
@@ -63,7 +61,7 @@ diff -urN ./gc-8.2.4/os_dep.c /home/ahgamut/sources/gc-8.2.4/os_dep.c
      /* We could use pthread_get_stackaddr_np even in case of a  */
      /* single-threaded gclib (there is no -lpthread on Darwin). */
  #   include <pthread.h>
-@@ -1579,7 +1579,7 @@
+@@ -1599,7 +1599,7 @@
  # endif /* !NEED_FIND_LIMIT */
  #endif /* !HAVE_GET_STACK_BASE */
  
@@ -72,3 +70,14 @@ diff -urN ./gc-8.2.4/os_dep.c /home/ahgamut/sources/gc-8.2.4/os_dep.c
    /* This is always called from the main thread.  Default implementation. */
    ptr_t GC_get_main_stack_base(void)
    {
+--- ./gc-8.2.12/include/private/gc_priv.h
++++ ./gc-8.2.12/include/private/gc_priv.h
+@@ -3068,6 +3068,8 @@
+ #   ifndef GC_OPENBSD_UTHREADS
+ #     define SIG_SUSPEND SIGXFSZ
+ #   endif
++# elif defined(__COSMOPOLITAN__)
++#   define SIG_SUSPEND SIGUSR1
+ # elif defined(_SIGRTMIN) && !defined(CPPCHECK)
+ #   define SIG_SUSPEND _SIGRTMIN + 6
+ # else

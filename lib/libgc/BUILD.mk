@@ -1,5 +1,5 @@
 
-LIBGC_SRC := https://github.com/ivmai/bdwgc/releases/download/v8.2.4/gc-8.2.4.tar.gz 
+LIBGC_SRC := https://github.com/bdwgc/bdwgc/releases/download/v8.2.12/gc-8.2.12.tar.gz
 
 LIBGC_CONFIG_ARGS =  --prefix=$(COSMOS)\
     --disable-shared --enable-static\
