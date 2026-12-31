@@ -1,5 +1,5 @@
 
-LIBGCRYPT_SRC := https://gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-1.11.0.tar.bz2
+LIBGCRYPT_SRC := https://gnupg.org/ftp/gcrypt/libgcrypt/libgcrypt-1.12.5.tar.gz
 
 LIBGCRYPT_DEPS := lib/npth lib/libgpg-error
 
