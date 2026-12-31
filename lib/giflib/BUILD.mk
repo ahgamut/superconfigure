@@ -1,5 +1,5 @@
 
-GIFLIB_SRC := https://sourceforge.net/projects/giflib/files/giflib-5.2.2.tar.gz/download
+GIFLIB_SRC := https://sourceforge.net/projects/giflib/files/giflib-6.x/giflib-6.1.3.tar.gz/download
 
 $(eval $(call DOWNLOAD_SOURCE,lib/giflib,$(GIFLIB_SRC)))
 
