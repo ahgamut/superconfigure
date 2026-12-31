@@ -1,11 +1,10 @@
 
-o/lang/php/downloaded: \
-	DL_COMMAND = rm -rf php && git clone --quiet --depth=1 --branch=php-8.3.6 https://github.com/php/php-src php
+PHP_SRC := https://github.com/php/php-src/archive/refs/tags/php-8.3.6.tar.gz
 
-o/lang/php/checked: CHECK_COMMAND = $(DUMMYLINK0)
+$(eval $(call DOWNLOAD_SOURCE,lang/php,$(PHP_SRC)))
 o/lang/php/patched: PATCH_COMMAND = $(DUMMYLINK0)
 o/lang/php/setup:  o/lang/php/patched
-	cd $(BASELOC)/o/lang/php/php && ./buildconf --force $(ERRLOG)
+	cd $(BASELOC)/o/lang/php/php-src-php-8.3.6 && ./buildconf --force $(ERRLOG)
 	touch $@
 
 PHP_DEPS := lib/libxml2 cosmo-repo/base lib/openssl
