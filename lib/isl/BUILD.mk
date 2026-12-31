@@ -1,5 +1,5 @@
 
-ISL_SRC := https://gcc.gnu.org/pub/gcc/infrastructure/isl-0.18.tar.bz2 
+ISL_SRC := https://libisl.sourceforge.io/isl-0.28.1.tar.bz2
 
 ISL_CONFIG_ARGS =  --prefix=$$(COSMOS)\
     --disable-shared --disable-dependency-tracking --disable-silent-rules\

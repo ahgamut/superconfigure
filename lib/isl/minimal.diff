@@ -1,0 +1,22 @@
+--- isl-0.28.1/cpp/cpp.h.top	2026-01-01 00:00:00.000000000 +0000
++++ -	2026-01-01 00:00:00.000000000 +0000
+@@ -11,7 +11,8 @@
+ #include <isl/ctx.h>
+ #include <isl/options.h>
+ 
++#include <exception>
+ #include <functional>
+ #include <memory>
+ #include <ostream>
+ #include <stdexcept>
+--- isl-0.28.1/include/isl/cpp.h	2026-01-01 00:00:00.000000000 +0000
++++ -	2026-01-01 00:00:00.000000000 +0000
+@@ -11,7 +11,8 @@
+ #include <isl/ctx.h>
+ #include <isl/options.h>
+ 
++#include <exception>
+ #include <functional>
+ #include <memory>
+ #include <ostream>
+ #include <stdexcept>
