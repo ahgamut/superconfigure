@@ -1,5 +1,5 @@
 
-NASM_SRC := https://www.nasm.us/pub/nasm/releasebuilds/3.00/nasm-3.00.tar.bz2
+NASM_SRC := https://nasm.us/pub/nasm/releasebuilds/3.02/nasm-3.02.tar.bz2
 
 $(eval $(call DOWNLOAD_SOURCE,cli/nasm,$(NASM_SRC)))
 
