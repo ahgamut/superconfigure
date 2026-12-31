@@ -112,6 +112,4 @@ etc. to the respective binaries.
 
 [cosmo]: https://github.com/jart/cosmopolitan
 [cosmo-3p]: https://github.com/jart/cosmopolitan/tree/master/third_party
-[datasette]: https://github.com/simonw/datasette
 [portcosmo]: https://github.com/ahgamut/gcc/tree/portcosmo-11.2
-[cpy311]: https://github.com/ahgamut/cpython/tree/portcosmo
