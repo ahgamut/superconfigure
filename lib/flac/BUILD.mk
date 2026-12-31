@@ -1,5 +1,5 @@
 
-FLAC_SRC := https://downloads.xiph.org/releases/flac/flac-1.4.3.tar.xz
+FLAC_SRC := https://downloads.xiph.org/releases/flac/flac-1.5.0.tar.xz
 
 FLAC_CONFIG_ARGS = --prefix=$$(COSMOS)\
     --disable-shared --enable-static --disable-dependency-tracking\
