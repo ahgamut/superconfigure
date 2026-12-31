@@ -1,5 +1,7 @@
---- llvm-project-llvmorg-23.1.7/README.md
-+++ llvm-project-llvmorg-23.1.7/README.md
+diff --git a/README.md b/README.md
+index a9b29ecbc1a3..924eeae1855d 100644
+--- llvm-project-llvmorg-23.1.8/README.md
++++ -
 @@ -1,3 +1,43 @@
 +# `-fportcosmo`: patching `clang` to build C software with Cosmopolitan Libc
 +
@@ -44,9 +46,11 @@
  # The LLVM Compiler Infrastructure
  
  [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/llvm/llvm-project/badge)](https://securityscorecards.dev/viewer/?uri=github.com/llvm/llvm-project)
---- llvm-project-llvmorg-23.1.7/clang/include/clang/AST/Stmt.h
-+++ llvm-project-llvmorg-23.1.7/clang/include/clang/AST/Stmt.h
-@@ -222,6 +222,10 @@
+diff --git a/clang/include/clang/AST/Stmt.h b/clang/include/clang/AST/Stmt.h
+index f07ba9205661..b62eaab8f212 100644
+--- llvm-project-llvmorg-23.1.8/clang/include/clang/AST/Stmt.h
++++ -
+@@ -222,6 +222,10 @@ protected:
      LLVM_PREFERRED_TYPE(bool)
      unsigned HasVar : 1;
  
@@ -57,7 +61,7 @@
      /// If the SwitchStmt is a switch on an enum value, records whether all
      /// the enum values were covered by CaseStmts.  The coverage information
      /// value is meant to be a hint for possible clients.
-@@ -2680,6 +2684,11 @@
+@@ -2680,6 +2684,11 @@ public:
      return SwitchStmtBits.AllEnumCasesCovered;
    }
  
@@ -69,22 +73,28 @@
    SourceLocation getBeginLoc() const { return getSwitchLoc(); }
    SourceLocation getEndLoc() const LLVM_READONLY {
      return getBody() ? getBody()->getEndLoc()
---- llvm-project-llvmorg-23.1.7/clang/include/clang/Basic/DiagnosticSemaKinds.td
-+++ llvm-project-llvmorg-23.1.7/clang/include/clang/Basic/DiagnosticSemaKinds.td
-@@ -14367,4 +14367,10 @@
+diff --git a/clang/include/clang/Basic/DiagnosticSemaKinds.td b/clang/include/clang/Basic/DiagnosticSemaKinds.td
+index 2cb79b6ba275..414458194a77 100644
+--- llvm-project-llvmorg-23.1.8/clang/include/clang/Basic/DiagnosticSemaKinds.td
++++ -
+@@ -14367,4 +14367,12 @@ def err_cuda_device_kernel_launch_not_supported
  def err_cuda_device_kernel_launch_require_rdc
      : Error<"kernel launch from __device__ or __global__ function requires "
              "relocatable device code (i.e. requires -fgpu-rdc)">;
 +
 +// PortCosmo diagnostics
++def note_expr_not_ice : Note<
++  "expression is not an integer constant expression">;
 +def note_nonconst_switch : Note<"rewriting switch with non-const cases">;
 +def err_nonconst_switch : Error<"switch statement contains non-const cases, pass -fportcosmo">;
 +def note_nonconst_initializer : Note<
 +  "rewriting initializer with non-const elements">;
  } // end of sema component.
---- llvm-project-llvmorg-23.1.7/clang/include/clang/Basic/LangOptions.def
-+++ llvm-project-llvmorg-23.1.7/clang/include/clang/Basic/LangOptions.def
-@@ -99,6 +99,7 @@
+diff --git a/clang/include/clang/Basic/LangOptions.def b/clang/include/clang/Basic/LangOptions.def
+index 1fb491a54a27..614fb58665fd 100644
+--- llvm-project-llvmorg-23.1.8/clang/include/clang/Basic/LangOptions.def
++++ -
+@@ -99,6 +99,7 @@ LANGOPT(ZVector           , 1, 0, NotCompatible, "System z vector extensions")
  LANGOPT(Exceptions        , 1, 0, NotCompatible, "exception handling")
  LANGOPT(ObjCExceptions    , 1, 0, NotCompatible, "Objective-C exceptions")
  LANGOPT(CXXExceptions     , 1, 0, NotCompatible, "C++ exceptions")
@@ -92,9 +102,11 @@
  LANGOPT(EHAsynch          , 1, 0, NotCompatible, "C/C++ EH Asynch exceptions")
  LANGOPT(IgnoreExceptions  , 1, 0, NotCompatible, "ignore exceptions")
  LANGOPT(ExternCNoUnwind   , 1, 0, NotCompatible, "Assume extern C functions don't unwind")
---- llvm-project-llvmorg-23.1.7/clang/include/clang/Options/Options.td
-+++ llvm-project-llvmorg-23.1.7/clang/include/clang/Options/Options.td
-@@ -4074,6 +4074,10 @@
+diff --git a/clang/include/clang/Options/Options.td b/clang/include/clang/Options/Options.td
+index a7b94639eebb..7f047b1a650a 100644
+--- llvm-project-llvmorg-23.1.8/clang/include/clang/Options/Options.td
++++ -
+@@ -4074,6 +4074,10 @@ defm disable_block_signature_string : BoolFOption<"disable-block-signature-strin
    NegFlag<SetFalse, [], [ClangOption], "Don't disable">,
    BothFlags<[], [CC1Option], " block signature string)">>;
  
@@ -105,9 +117,11 @@
  def fomit_frame_pointer : Flag<["-"], "fomit-frame-pointer">, Group<f_Group>,
    Visibility<[ClangOption, FlangOption]>,
    HelpText<"Omit the frame pointer from functions that don't need it. "
---- llvm-project-llvmorg-23.1.7/clang/include/clang/Sema/Sema.h
-+++ llvm-project-llvmorg-23.1.7/clang/include/clang/Sema/Sema.h
-@@ -909,6 +909,7 @@
+diff --git a/clang/include/clang/Sema/Sema.h b/clang/include/clang/Sema/Sema.h
+index 11550340ac8d..293aa11b3a17 100644
+--- llvm-project-llvmorg-23.1.8/clang/include/clang/Sema/Sema.h
++++ -
+@@ -909,6 +909,7 @@ class Sema final : public SemaBase {
    // 34. FixIt Helpers (SemaFixItUtils.cpp)
    // 35. Function Effects (SemaFunctionEffects.cpp)
    // 36. C++ Expansion Statements (SemaExpand.cpp)
@@ -115,7 +129,7 @@
  
    /// \name Semantic Analysis
    /// Implementations are in Sema.cpp
-@@ -11071,6 +11072,7 @@
+@@ -11071,6 +11072,7 @@ public:
  
    StmtResult ActOnDeclStmt(DeclGroupPtrTy Decl, SourceLocation StartLoc,
                             SourceLocation EndLoc);
@@ -123,7 +137,7 @@
    void ActOnForEachDeclStmt(DeclGroupPtrTy Decl);
  
    /// DiagnoseUnusedExprResult - If the statement passed in is an expression
-@@ -11127,6 +11129,8 @@
+@@ -11127,6 +11129,8 @@ public:
                                      SourceLocation RParenLoc);
    StmtResult ActOnFinishSwitchStmt(SourceLocation SwitchLoc, Stmt *Switch,
                                     Stmt *Body);
@@ -132,9 +146,11 @@
  
    /// DiagnoseAssignmentEnum - Warn if assignment to enum is a constant
    /// integer not in the range of enum values.
---- llvm-project-llvmorg-23.1.7/clang/lib/AST/Stmt.cpp
-+++ llvm-project-llvmorg-23.1.7/clang/lib/AST/Stmt.cpp
-@@ -1146,6 +1146,7 @@
+diff --git a/clang/lib/AST/Stmt.cpp b/clang/lib/AST/Stmt.cpp
+index 15d0e6435aaf..224f346bd2f4 100644
+--- llvm-project-llvmorg-23.1.8/clang/lib/AST/Stmt.cpp
++++ -
+@@ -1146,6 +1146,7 @@ SwitchStmt::SwitchStmt(const ASTContext &Ctx, Stmt *Init, VarDecl *Var,
    SwitchStmtBits.HasInit = HasInit;
    SwitchStmtBits.HasVar = HasVar;
    SwitchStmtBits.AllEnumCasesCovered = false;
@@ -142,7 +158,7 @@
  
    setCond(Cond);
    setBody(nullptr);
-@@ -1162,6 +1163,7 @@
+@@ -1162,6 +1163,7 @@ SwitchStmt::SwitchStmt(EmptyShell Empty, bool HasInit, bool HasVar)
    SwitchStmtBits.HasInit = HasInit;
    SwitchStmtBits.HasVar = HasVar;
    SwitchStmtBits.AllEnumCasesCovered = false;
@@ -150,9 +166,11 @@
  }
  
  SwitchStmt *SwitchStmt::Create(const ASTContext &Ctx, Stmt *Init, VarDecl *Var,
---- llvm-project-llvmorg-23.1.7/clang/lib/CodeGen/CGDeclCXX.cpp
-+++ llvm-project-llvmorg-23.1.7/clang/lib/CodeGen/CGDeclCXX.cpp
-@@ -652,6 +652,9 @@
+diff --git a/clang/lib/CodeGen/CGDeclCXX.cpp b/clang/lib/CodeGen/CGDeclCXX.cpp
+index 57c6bad67dab..b905899a9f17 100644
+--- llvm-project-llvmorg-23.1.8/clang/lib/CodeGen/CGDeclCXX.cpp
++++ -
+@@ -652,6 +652,9 @@ CodeGenModule::EmitCXXGlobalVarDeclInitFunc(const VarDecl *D,
           getTarget().getTriple().isOSBinFormatWasm())) {
        Fn->setComdat(C);
      }
@@ -162,9 +180,45 @@
    } else {
      I = DelayedCXXInitPosition.find(D); // Re-do lookup in case of re-hash.
      if (I == DelayedCXXInitPosition.end()) {
---- llvm-project-llvmorg-23.1.7/clang/lib/CodeGen/CodeGenModule.cpp
-+++ llvm-project-llvmorg-23.1.7/clang/lib/CodeGen/CodeGenModule.cpp
-@@ -6488,7 +6488,11 @@
+diff --git a/clang/lib/CodeGen/CodeGenAction.cpp b/clang/lib/CodeGen/CodeGenAction.cpp
+index 6911cab379fd..8105efc638cc 100644
+--- llvm-project-llvmorg-23.1.8/clang/lib/CodeGen/CodeGenAction.cpp
++++ -
+@@ -255,6 +255,29 @@ void BackendConsumer::HandleTranslationUnit(ASTContext &C) {
+   if (!getModule())
+     return;
+ 
++  if (LangOpts.PortCosmo &&
++      CI.getPreprocessor().isMacroDefined("__COSMOPOLITAN__")) {
++    const bool IsX86_64 =
++        C.getTargetInfo().getTriple().isX86_64() &&
++        getModule()->getDataLayout().getPointerSize() == 8;
++    for (Function &F : getModule()->functions()) {
++      if (F.isIntrinsic())
++        continue;
++      std::string Features;
++      if (F.hasFnAttribute("target-features"))
++        Features =
++            F.getFnAttribute("target-features").getValueAsString().str();
++      if (!Features.empty())
++        Features += ',';
++      Features += "+portcosmo";
++      F.addFnAttr("target-features", Features);
++      if (IsX86_64) {
++        F.addFnAttr(Attribute::NoRedZone);
++        F.addFnAttr("indirect-tls-seg-refs", "true");
++      }
++    }
++  }
++
+   LLVMContext &Ctx = getModule()->getContext();
+   std::unique_ptr<DiagnosticHandler> OldDiagnosticHandler =
+     Ctx.getDiagnosticHandler();
+diff --git a/clang/lib/CodeGen/CodeGenModule.cpp b/clang/lib/CodeGen/CodeGenModule.cpp
+index a910e5e0c0fe..8d6f5af5a53d 100644
+--- llvm-project-llvmorg-23.1.8/clang/lib/CodeGen/CodeGenModule.cpp
++++ -
+@@ -6488,7 +6488,11 @@ void CodeGenModule::EmitGlobalVarDefinition(const VarDecl *D,
        if (D->getType()->isReferenceType())
          T = D->getType();
  
@@ -177,9 +231,11 @@
          Init = EmitNullConstant(T);
          if (!IsDefinitionAvailableExternally)
            NeedsGlobalCtor = true;
---- llvm-project-llvmorg-23.1.7/clang/lib/Driver/ToolChains/Clang.cpp
-+++ llvm-project-llvmorg-23.1.7/clang/lib/Driver/ToolChains/Clang.cpp
-@@ -5305,6 +5305,11 @@
+diff --git a/clang/lib/Driver/ToolChains/Clang.cpp b/clang/lib/Driver/ToolChains/Clang.cpp
+index db7893c547ee..b15276062f8a 100644
+--- llvm-project-llvmorg-23.1.8/clang/lib/Driver/ToolChains/Clang.cpp
++++ -
+@@ -5305,6 +5305,11 @@ void Clang::ConstructJob(Compilation &C, const JobAction &JA,
      }
    }
  
@@ -191,9 +247,11 @@
    // Unconditionally claim the printf option now to avoid unused diagnostic.
    if (const Arg *PF = Args.getLastArg(options::OPT_mprintf_kind_EQ))
      PF->claim();
---- llvm-project-llvmorg-23.1.7/clang/lib/Sema/CMakeLists.txt
-+++ llvm-project-llvmorg-23.1.7/clang/lib/Sema/CMakeLists.txt
-@@ -80,6 +80,7 @@
+diff --git a/clang/lib/Sema/CMakeLists.txt b/clang/lib/Sema/CMakeLists.txt
+index ef729e22c1dc..02da9441d718 100644
+--- llvm-project-llvmorg-23.1.8/clang/lib/Sema/CMakeLists.txt
++++ -
+@@ -80,6 +80,7 @@ add_clang_library(clangSema
    SemaOpenCL.cpp
    SemaOpenMP.cpp
    SemaOverload.cpp
@@ -201,19 +259,27 @@
    SemaPPC.cpp
    SemaPseudoObject.cpp
    SemaRISCV.cpp
---- llvm-project-llvmorg-23.1.7/clang/lib/Sema/SemaDecl.cpp
-+++ llvm-project-llvmorg-23.1.7/clang/lib/Sema/SemaDecl.cpp
-@@ -14300,7 +14300,8 @@
+diff --git a/clang/lib/Sema/SemaDecl.cpp b/clang/lib/Sema/SemaDecl.cpp
+index 6a25a799aa21..8364560dcb35 100644
+--- llvm-project-llvmorg-23.1.8/clang/lib/Sema/SemaDecl.cpp
++++ -
+@@ -14300,8 +14300,13 @@ void Sema::AddInitializerToDecl(Decl *RealDecl, Expr *Init, bool DirectInit) {
      } else if (VDecl->getStorageClass() == SC_Static) {
        // Avoid evaluating the initializer twice for constexpr variables. It will
        // be evaluated later.
 -      if (!VDecl->isConstexpr())
-+      // -fportcosmo rewrites non-constant initializers instead.
-+      if (!VDecl->isConstexpr() && !getLangOpts().PortCosmo)
-         CheckForConstantInitializer(Init);
+-        CheckForConstantInitializer(Init);
++      if (!VDecl->isConstexpr()) {
++        if (getLangOpts().PortCosmo) {
++          // TODO (ahgamut): diagnostic note / warning here
++        } else {
++          CheckForConstantInitializer(Init);
++        }
++      }
  
        // C89 is stricter than C99 for aggregate initializers.
-@@ -14419,7 +14420,7 @@
+       // C89 6.5.7p3: All the expressions [...] in an initializer list
+@@ -14419,7 +14424,7 @@ void Sema::AddInitializerToDecl(Decl *RealDecl, Expr *Init, bool DirectInit) {
  
      // C99 6.7.8p4. All file scoped initializers need to be constant.
      // Avoid duplicate diagnostics for constexpr variables.
@@ -222,9 +288,12 @@
          !VDecl->isConstexpr())
        CheckForConstantInitializer(Init);
    }
---- llvm-project-llvmorg-23.1.7/clang/lib/Sema/SemaPortCosmo.cpp
-+++ llvm-project-llvmorg-23.1.7/clang/lib/Sema/SemaPortCosmo.cpp
-@@ -0,0 +1,485 @@
+diff --git a/clang/lib/Sema/SemaPortCosmo.cpp b/clang/lib/Sema/SemaPortCosmo.cpp
+new file mode 100644
+index 000000000000..aee8d9fd7113
+--- /dev/null
++++ llvm-project-llvmorg-23.1.8/clang/lib/Sema/SemaPortCosmo.cpp
+@@ -0,0 +1,484 @@
 +//===--- SemaPortCosmo.cpp - AST Rewriting for -fportcosmo
 +//------------------===//
 +//
@@ -499,8 +568,7 @@
 +  }
 +
 +  StmtResult TransformBreakStmt(BreakStmt *S) {
-+    // C2y labeled breaks name their target explicitly.
-+    if (S->hasLabelTarget() || forDepth || whileDepth || doWhileDepth) {
++    if (forDepth || whileDepth || doWhileDepth) {
 +      return S;
 +    }
 +    return RebuildGotoStmt(S->getBeginLoc(), S->getEndLoc(),
@@ -710,9 +778,11 @@
 +  }
 +  return ActOnCompoundStmt(DS->getBeginLoc(), DS->getEndLoc(), rparts, false);
 +}
---- llvm-project-llvmorg-23.1.7/clang/lib/Sema/SemaStmt.cpp
-+++ llvm-project-llvmorg-23.1.7/clang/lib/Sema/SemaStmt.cpp
-@@ -80,7 +80,32 @@
+diff --git a/clang/lib/Sema/SemaStmt.cpp b/clang/lib/Sema/SemaStmt.cpp
+index 4d12b6c72fe8..075ce30eef4f 100644
+--- llvm-project-llvmorg-23.1.8/clang/lib/Sema/SemaStmt.cpp
++++ -
+@@ -80,7 +80,32 @@ StmtResult Sema::ActOnDeclStmt(DeclGroupPtrTy dg, SourceLocation StartLoc,
    // If we have an invalid decl, just return an error.
    if (DG.isNull()) return StmtError();
  
@@ -746,7 +816,7 @@
  }
  
  void Sema::ActOnForEachDeclStmt(DeclGroupPtrTy dg) {
-@@ -501,6 +526,17 @@
+@@ -501,6 +526,17 @@ Sema::ActOnCaseExpr(SourceLocation CaseLoc, ExprResult Val) {
    if (!CondExpr)
      return ExprError();
    QualType CondType = CondExpr->getType();
@@ -764,28 +834,72 @@
  
    auto CheckAndFinish = [&](Expr *E) {
      if (CondType->isDependentType() || E->isTypeDependent())
-@@ -515,8 +551,18 @@
+@@ -509,20 +545,53 @@ Sema::ActOnCaseExpr(SourceLocation CaseLoc, ExprResult Val) {
+     if (getLangOpts().CPlusPlus11) {
+       // C++11 [stmt.switch]p2: the constant-expression shall be a converted
+       // constant expression of the promoted type of the switch condition.
+-      llvm::APSInt TempVal;
+-      return CheckConvertedConstantExpression(E, CondType, TempVal,
+-                                              CCEKind::CaseValue);
++      if (!getLangOpts().PortCosmo) {
++        llvm::APSInt TempVal;
++        return CheckConvertedConstantExpression(E, CondType, TempVal,
++                                                CCEKind::CaseValue);
++      }
++
++      ExprResult Converted =
++          BuildConvertedConstantExpression(E, CondType, CCEKind::CaseValue);
++      if (Converted.isInvalid() || Converted.get()->isValueDependent())
++        return Converted;
++
++      // Preserve conversion diagnostics, but tentatively evaluate the
++      // converted expression so portcosmo can rewrite non-constant cases.
++      APValue Value;
++      ExprResult Result;
++      {
++        TentativeAnalysisScope DisableDiag(*this);
++        Result = EvaluateConvertedConstantExpression(
++            Converted.get(), CondType, Value, CCEKind::CaseValue, true,
++            APValue());
++      }
++      if (Result.isInvalid()) {
++        sws->setNonConstCaseExists();
++        return ExprResult(E);
++      }
++      return Result;
      }
  
      ExprResult ER = E;
 -    if (!E->isValueDependent())
 -      ER = VerifyIntegerConstantExpression(E, AllowFoldKind::Allow);
-+    if (!E->isValueDependent()) {
-+      if (getLangOpts().PortCosmo) {
+-    if (!ER.isInvalid())
+-      ER = DefaultLvalueConversion(ER.get());
+-    if (!ER.isInvalid())
+-      ER = ImpCastExprToType(ER.get(), CondType, CK_IntegralCast);
+-    if (!ER.isInvalid())
+-      ER = ActOnFinishFullExpr(ER.get(), ER.get()->getExprLoc(), false);
++    if (getLangOpts().PortCosmo) {
++      if (!E->isValueDependent())
 +        ER = VerifyIntegerConstantExpression(E, nullptr, Diagnoser,
-+                                             AllowFoldKind::Allow);
-+        if (ER.isInvalid()) {
-+          sws->setNonConstCaseExists();
-+          return ExprResult(E);
-+        }
-+      } else {
-+        ER = VerifyIntegerConstantExpression(E, AllowFoldKind::Allow);
++                                            AllowFoldKind::Allow);
++      if (ER.isInvalid()) {
++        sws->setNonConstCaseExists();
++        ER = E;
 +      }
++    } else {
++      if (!E->isValueDependent())
++        ER = VerifyIntegerConstantExpression(E, AllowFoldKind::Allow);
++      if (!ER.isInvalid())
++        ER = DefaultLvalueConversion(ER.get());
++      if (!ER.isInvalid())
++        ER = ImpCastExprToType(ER.get(), CondType, CK_IntegralCast);
++      if (!ER.isInvalid())
++        ER = ActOnFinishFullExpr(ER.get(), ER.get()->getExprLoc(), false);
 +    }
-     if (!ER.isInvalid())
-       ER = DefaultLvalueConversion(ER.get());
-     if (!ER.isInvalid())
-@@ -1342,6 +1388,16 @@
+     return ER;
+   };
+ 
+@@ -1342,6 +1411,16 @@ Sema::ActOnFinishSwitchStmt(SourceLocation SwitchLoc, Stmt *Switch,
  
    SS->setBody(BodyStmt);
  
@@ -802,8 +916,523 @@
    Expr *CondExpr = SS->getCond();
    if (!CondExpr) return StmtError();
  
---- llvm-project-llvmorg-23.1.7/clang/lib/Serialization/ModuleCache.cpp
-+++ llvm-project-llvmorg-23.1.7/clang/lib/Serialization/ModuleCache.cpp
+diff --git a/llvm/lib/Target/AArch64/AArch64AsmPrinter.cpp b/llvm/lib/Target/AArch64/AArch64AsmPrinter.cpp
+index 1f2da924db26..8510f62e1338 100644
+--- llvm-project-llvmorg-23.1.8/llvm/lib/Target/AArch64/AArch64AsmPrinter.cpp
++++ -
+@@ -3267,6 +3267,53 @@ void AArch64AsmPrinter::emitInstruction(const MachineInstr *MI) {
+     assert(!AArch64InstrInfo::isTailCallReturnInst(*MI) &&
+            "Unhandled tail call instruction");
+     break;
++  case AArch64::MOVbaseTLSPortCosmo: {
++    Register DstReg = MI->getOperand(0).getReg();
++    assert(DstReg.isPhysical() && "TLS pseudo must be emitted after RA");
++    const bool IsLR = DstReg == AArch64::LR;
++    const MCRegister SpillReg = IsLR ? AArch64::X0 : AArch64::LR;
++    const unsigned DstRegNo =
++        STI->getRegisterInfo()->getEncodingValue(DstReg);
++    const unsigned HelperRegNo = IsLR ? 0 : DstRegNo;
++
++    // TLSCC getters preserve every register except their destination. Emit
++    // the call only now so earlier passes retain the thread-pointer state.
++    if (OutStreamer->hasRawTextSupport()) {
++      SmallString<128> Text;
++      raw_svector_ostream OS(Text);
++      const char *SpillRegName = IsLR ? "x0" : "x30";
++      OS << "\tstr\t" << SpillRegName << ", [sp, -16]!\n"
++         << "\tbl\t__get_tls_x" << HelperRegNo << '\n';
++      if (IsLR)
++        OS << "\tmov\tx30, x0\n";
++      OS << "\tldr\t" << SpillRegName << ", [sp], 16\n";
++      OutStreamer->emitRawText(StringRef(OS.str()));
++      return;
++    }
++
++    EmitToStreamer(*OutStreamer,
++                   MCInstBuilder(AArch64::STRXpre)
++                       .addReg(AArch64::SP)
++                       .addReg(SpillReg)
++                       .addReg(AArch64::SP)
++                       .addImm(-16));
++    auto *Sym = MCSymbolRefExpr::create(
++        OutContext.getOrCreateSymbol(Twine("__get_tls_x") +
++                                     Twine(HelperRegNo)),
++        OutContext);
++    EmitToStreamer(*OutStreamer,
++                   MCInstBuilder(AArch64::BL).addExpr(Sym));
++    if (IsLR)
++      emitMovXReg(AArch64::LR, AArch64::X0);
++    EmitToStreamer(*OutStreamer,
++                   MCInstBuilder(AArch64::LDRXpost)
++                       .addReg(AArch64::SP)
++                       .addReg(SpillReg)
++                       .addReg(AArch64::SP)
++                       .addImm(16));
++    return;
++  }
++
+   case AArch64::READ_REGISTER_GPR64:
+     // Read of a named GPR: emit "mov Xt, Xn" (ORR Xt, XZR, Xn). The source
+     // register is encoded as an immediate operand so that earlier passes do not
+diff --git a/llvm/lib/Target/AArch64/AArch64Features.td b/llvm/lib/Target/AArch64/AArch64Features.td
+index 59e841792155..2c35bc658dc1 100644
+--- llvm-project-llvmorg-23.1.8/llvm/lib/Target/AArch64/AArch64Features.td
++++ -
+@@ -724,6 +724,10 @@ def FeatureExecuteOnly : SubtargetFeature<"execute-only",
+                                           "execute only code.",
+                                           [], InlineInverse>;
+ 
++def FeaturePortCosmo : SubtargetFeature<"portcosmo", "HasPortCosmo", "true",
++                                        "Enable Cosmopolitan object-code integration",
++                                        [], InlineMustMatch>;
++
+ foreach i = {1-7,9-15,18,20-28} in
+     def FeatureReserveX#i : SubtargetFeature<"reserve-x"#i, "ReserveXRegister["#i#"]", "true",
+                                              "Reserve X"#i#", making it unavailable "
+diff --git a/llvm/lib/Target/AArch64/AArch64ISelLowering.cpp b/llvm/lib/Target/AArch64/AArch64ISelLowering.cpp
+index 8198a053994e..9f5b4e3726c6 100644
+--- llvm-project-llvmorg-23.1.8/llvm/lib/Target/AArch64/AArch64ISelLowering.cpp
++++ -
+@@ -6624,10 +6624,8 @@ SDValue AArch64TargetLowering::LowerINTRINSIC_WO_CHAIN(SDValue Op,
+   SDLoc DL(Op);
+   switch (IntNo) {
+   default: return SDValue();    // Don't custom lower most intrinsics.
+-  case Intrinsic::thread_pointer: {
+-    EVT PtrVT = getPointerTy(DAG.getDataLayout());
+-    return DAG.getNode(AArch64ISD::THREAD_POINTER, DL, PtrVT);
+-  }
++  case Intrinsic::thread_pointer:
++    return getThreadPointer(DL, DAG);
+   case Intrinsic::aarch64_sve_whilewr_b:
+     return DAG.getNode(ISD::LOOP_DEPENDENCE_WAR_MASK, DL, Op.getValueType(),
+                        Op.getOperand(1), Op.getOperand(2),
+@@ -11461,6 +11459,19 @@ SDValue AArch64TargetLowering::LowerELFTLSDescCallSeq(SDValue SymAddr,
+   return DAG.getCopyFromReg(Chain, DL, AArch64::X0, PtrVT, Glue);
+ }
+ 
++SDValue AArch64TargetLowering::getThreadPointer(const SDLoc &DL,
++                                                SelectionDAG &DAG) const {
++  const auto &ST = DAG.getSubtarget<AArch64Subtarget>();
++  EVT PtrVT = getPointerTy(DAG.getDataLayout());
++
++  const bool IsEL0 = !ST.useEL3ForTP() && !ST.useEL2ForTP() &&
++                     !ST.useEL1ForTP() && !ST.useROEL0ForTP();
++  if (ST.hasPortCosmo() && ST.isTargetELF() && IsEL0 && PtrVT == MVT::i64)
++    return DAG.getNode(AArch64ISD::PORTCOSMO_THREAD_POINTER, DL, PtrVT);
++
++  return DAG.getNode(AArch64ISD::THREAD_POINTER, DL, PtrVT);
++}
++
+ SDValue
+ AArch64TargetLowering::LowerELFGlobalTLSAddress(SDValue Op,
+                                                 SelectionDAG &DAG) const {
+@@ -11495,7 +11506,7 @@ AArch64TargetLowering::LowerELFGlobalTLSAddress(SDValue Op,
+   SDLoc DL(Op);
+   const GlobalValue *GV = GA->getGlobal();
+ 
+-  SDValue ThreadBase = DAG.getNode(AArch64ISD::THREAD_POINTER, DL, PtrVT);
++  SDValue ThreadBase = getThreadPointer(DL, DAG);
+ 
+   if (Model == TLSModel::LocalExec) {
+     return LowerELFTLSLocalExec(GV, ThreadBase, DL, DAG);
+diff --git a/llvm/lib/Target/AArch64/AArch64ISelLowering.h b/llvm/lib/Target/AArch64/AArch64ISelLowering.h
+index 5cc4e9fa1b06..072254e79c6e 100644
+--- llvm-project-llvmorg-23.1.8/llvm/lib/Target/AArch64/AArch64ISelLowering.h
++++ -
+@@ -718,6 +718,7 @@ private:
+   SDValue LowerGlobalAddress(SDValue Op, SelectionDAG &DAG) const;
+   SDValue LowerGlobalTLSAddress(SDValue Op, SelectionDAG &DAG) const;
+   SDValue LowerDarwinGlobalTLSAddress(SDValue Op, SelectionDAG &DAG) const;
++  SDValue getThreadPointer(const SDLoc &DL, SelectionDAG &DAG) const;
+   SDValue LowerELFGlobalTLSAddress(SDValue Op, SelectionDAG &DAG) const;
+   SDValue LowerELFTLSLocalExec(const GlobalValue *GV, SDValue ThreadBase,
+                                const SDLoc &DL, SelectionDAG &DAG) const;
+diff --git a/llvm/lib/Target/AArch64/AArch64InstrInfo.cpp b/llvm/lib/Target/AArch64/AArch64InstrInfo.cpp
+index ce055fdaf7c6..96e9e9d184b8 100644
+--- llvm-project-llvmorg-23.1.8/llvm/lib/Target/AArch64/AArch64InstrInfo.cpp
++++ -
+@@ -263,6 +263,14 @@ unsigned AArch64InstrInfo::getInstSizeInBytes(const MachineInstr &MI) const {
+     NumBytes = 24;
+     break;
+ 
++  case AArch64::MOVbaseTLSPortCosmo: {
++    Register DstReg = MI.getOperand(0).getReg();
++    if (!DstReg.isPhysical())
++      return 16;
++    // Three instructions normally, four when the destination is LR.
++    return DstReg == AArch64::LR ? 16 : 12;
++  }
++
+   case AArch64::SPACE:
+     NumBytes = MI.getOperand(1).getImm();
+     break;
+diff --git a/llvm/lib/Target/AArch64/AArch64InstrInfo.td b/llvm/lib/Target/AArch64/AArch64InstrInfo.td
+index 51fb2e1d1f9f..bf15373b8efd 100644
+--- llvm-project-llvmorg-23.1.8/llvm/lib/Target/AArch64/AArch64InstrInfo.td
++++ -
+@@ -878,6 +878,8 @@ def AArch64fccmp     : SDNode<"AArch64ISD::FCCMP", SDT_AArch64FCCMP>;
+ // Pointer to the thread's local storage area. Materialised from TPIDR_EL0 on
+ // ELF.
+ def AArch64threadpointer : SDNode<"AArch64ISD::THREAD_POINTER", SDTPtrLeaf>;
++def AArch64portcosmo_threadpointer
++    : SDNode<"AArch64ISD::PORTCOSMO_THREAD_POINTER", SDTPtrLeaf>;
+ 
+ // Floating point comparison
+ def AArch64fcmp         : SDNode<"AArch64ISD::FCMP", SDT_AArch64FCmp>;
+@@ -2499,6 +2501,14 @@ def : Pat<(AArch64mrs imm:$id),
+ def MOVbaseTLS : Pseudo<(outs GPR64:$dst), (ins),
+                        [(set GPR64:$dst, AArch64threadpointer)]>, Sched<[WriteSys]>;
+ 
++// Emitted as a TLSCC-compatible helper call by AArch64AsmPrinter after all
++// machine-instruction passes. The size is refined by getInstSizeInBytes().
++def MOVbaseTLSPortCosmo : Pseudo<(outs GPR64:$dst), (ins),
++                       [(set GPR64:$dst, AArch64portcosmo_threadpointer)]>,
++                       Sched<[WriteSys]> {
++  let Size = 16;
++}
++
+ // This gets lowered into a 24-byte instruction sequence
+ let Defs = [ X9, X16, X17, NZCV ], Size = 24 in {
+ def KCFI_CHECK : Pseudo<
+diff --git a/llvm/lib/Target/X86/X86.td b/llvm/lib/Target/X86/X86.td
+index b724a12d2f69..ad684af5205a 100644
+--- llvm-project-llvmorg-23.1.8/llvm/lib/Target/X86/X86.td
++++ -
+@@ -28,6 +28,10 @@ def Is16Bit : SubtargetFeature<"16bit-mode", "Is16Bit", "true",
+ def IsX32 : SubtargetFeature<"x32", "IsX32", "true",
+                              "64-bit with ILP32 programming model (e.g. x32 ABI)">;
+ 
++def FeaturePortCosmo : SubtargetFeature<"portcosmo", "HasPortCosmo", "true",
++                                        "Enable Cosmopolitan object-code integration",
++                                        [], InlineMustMatch>;
++
+ //===----------------------------------------------------------------------===//
+ // X86 Subtarget ISA features
+ //===----------------------------------------------------------------------===//
+diff --git a/llvm/lib/Target/X86/X86ISelLowering.cpp b/llvm/lib/Target/X86/X86ISelLowering.cpp
+index 4f3456064f36..c400c0af73de 100644
+--- llvm-project-llvmorg-23.1.8/llvm/lib/Target/X86/X86ISelLowering.cpp
++++ -
+@@ -19829,6 +19829,49 @@ X86TargetLowering::LowerGlobalAddress(SDValue Op, SelectionDAG &DAG) const {
+   return LowerGlobalOrExternal(Op, DAG, /*ForCall=*/false, nullptr);
+ }
+ 
++static bool UsePortCosmoTLS(SelectionDAG &DAG) {
++  const X86Subtarget &Subtarget = DAG.getSubtarget<X86Subtarget>();
++  return Subtarget.hasPortCosmo() && Subtarget.isTargetELF() &&
++         Subtarget.isTarget64BitLP64();
++}
++
++static SDValue GetPortCosmoTLS(SelectionDAG &DAG, SDLoc dl, EVT PtrVT,
++                               SDValue Chain, SDValue Offset = SDValue()) {
++  MachineFunction &MF = DAG.getMachineFunction();
++  MachineFrameInfo &MFI = MF.getFrameInfo();
++  const X86Subtarget &Subtarget = DAG.getSubtarget<X86Subtarget>();
++  bool HasOffset = Offset.getNode() != nullptr;
++  const char *Symbol = HasOffset ? "__add_tls_rax" : "__get_tls_rax";
++  SDValue Callee = DAG.getExternalSymbol(Symbol, PtrVT);
++  if (DAG.getTarget().getCodeModel() != CodeModel::Large)
++    Callee = DAG.getTargetExternalSymbol(Symbol, PtrVT, X86II::MO_NO_FLAG);
++
++  SDValue InGlue;
++  Chain = DAG.getCALLSEQ_START(Chain, 0, 0, dl);
++  if (HasOffset) {
++    Chain = DAG.getCopyToReg(Chain, dl, X86::RAX, Offset, InGlue);
++    InGlue = Chain.getValue(1);
++  }
++
++  SmallVector<SDValue, 4> Ops;
++  Ops.push_back(Chain);
++  Ops.push_back(Callee);
++  if (HasOffset)
++    Ops.push_back(DAG.getRegister(X86::RAX, PtrVT));
++  const uint32_t *Mask =
++      Subtarget.getRegisterInfo()->getCallPreservedMask(MF, CallingConv::C);
++  Ops.push_back(DAG.getRegisterMask(Mask));
++  if (InGlue.getNode())
++    Ops.push_back(InGlue);
++
++  SDVTList NodeTys = DAG.getVTList(MVT::Other, MVT::Glue);
++  Chain = DAG.getNode(X86ISD::CALL, dl, NodeTys, Ops);
++  Chain = DAG.getCALLSEQ_END(Chain, 0, 0, Chain.getValue(1), dl);
++  MFI.setHasCalls(true);
++  MFI.setAdjustsStack(true);
++  return DAG.getCopyFromReg(Chain, dl, X86::RAX, PtrVT, Chain.getValue(1));
++}
++
+ static SDValue GetTLSADDR(SelectionDAG &DAG, GlobalAddressSDNode *GA,
+                           const EVT PtrVT, unsigned ReturnReg,
+                           unsigned char OperandFlags,
+@@ -19892,6 +19935,9 @@ static SDValue GetTLSADDR(SelectionDAG &DAG, GlobalAddressSDNode *GA,
+   if (!UseTLSDESC)
+     return Ret;
+ 
++  if (UsePortCosmoTLS(DAG))
++    return GetPortCosmoTLS(DAG, dl, PtrVT, Ret.getValue(1), Ret);
++
+   const X86Subtarget &Subtarget = DAG.getSubtarget<X86Subtarget>();
+   unsigned Seg = Subtarget.is64Bit() ? X86AS::FS : X86AS::GS;
+ 
+@@ -19966,14 +20012,17 @@ static SDValue LowerToTLSExecModel(GlobalAddressSDNode *GA, SelectionDAG &DAG,
+                                    const EVT PtrVT, TLSModel::Model model,
+                                    bool is64Bit, bool isPIC) {
+   SDLoc dl(GA);
++  const bool PortCosmo = UsePortCosmoTLS(DAG);
+ 
+-  // Get the Thread Pointer, which is %gs:0 (32-bit) or %fs:0 (64-bit).
+-  Value *Ptr = Constant::getNullValue(
+-      PointerType::get(*DAG.getContext(), is64Bit ? X86AS::FS : X86AS::GS));
+-
+-  SDValue ThreadPointer =
+-      DAG.getLoad(PtrVT, dl, DAG.getEntryNode(), DAG.getIntPtrConstant(0, dl),
+-                  MachinePointerInfo(Ptr));
++  SDValue ThreadPointer;
++  if (!PortCosmo) {
++    // Get the Thread Pointer, which is %gs:0 (32-bit) or %fs:0 (64-bit).
++    Value *Ptr = Constant::getNullValue(
++        PointerType::get(*DAG.getContext(), is64Bit ? X86AS::FS : X86AS::GS));
++    ThreadPointer = DAG.getLoad(
++        PtrVT, dl, DAG.getEntryNode(), DAG.getIntPtrConstant(0, dl),
++        MachinePointerInfo(Ptr));
++  }
+ 
+   unsigned char OperandFlags = 0;
+   // Most TLS accesses are not RIP relative, even on x86-64.  One exception is
+@@ -19999,6 +20048,7 @@ static SDValue LowerToTLSExecModel(GlobalAddressSDNode *GA, SelectionDAG &DAG,
+       DAG.getTargetGlobalAddress(GA->getGlobal(), dl, GA->getValueType(0),
+                                  GA->getOffset(), OperandFlags);
+   SDValue Offset = DAG.getNode(WrapperKind, dl, PtrVT, TGA);
++  SDValue Chain = DAG.getEntryNode();
+ 
+   if (model == TLSModel::InitialExec) {
+     if (isPIC && !is64Bit) {
+@@ -20007,10 +20057,14 @@ static SDValue LowerToTLSExecModel(GlobalAddressSDNode *GA, SelectionDAG &DAG,
+                            Offset);
+     }
+ 
+-    Offset = DAG.getLoad(PtrVT, dl, DAG.getEntryNode(), Offset,
++    Offset = DAG.getLoad(PtrVT, dl, Chain, Offset,
+                          MachinePointerInfo::getGOT(DAG.getMachineFunction()));
++    Chain = Offset.getValue(1);
+   }
+ 
++  if (PortCosmo)
++    return GetPortCosmoTLS(DAG, dl, PtrVT, Chain, Offset);
++
+   // The address of the thread local variable is the add of the thread
+   // pointer with the offset of the variable.
+   return DAG.getNode(ISD::ADD, dl, PtrVT, ThreadPointer, Offset);
+@@ -27930,6 +27984,8 @@ SDValue X86TargetLowering::LowerINTRINSIC_WO_CHAIN(SDValue Op,
+     if (Subtarget.isTargetELF()) {
+       SDLoc dl(Op);
+       EVT PtrVT = Op.getValueType();
++      if (UsePortCosmoTLS(DAG))
++        return GetPortCosmoTLS(DAG, dl, PtrVT, DAG.getEntryNode());
+       // Get the Thread Pointer, which is %gs:0 (32-bit) or %fs:0 (64-bit).
+       Value *Ptr = Constant::getNullValue(PointerType::get(
+           *DAG.getContext(), Subtarget.is64Bit() ? X86AS::FS : X86AS::GS));
+diff --git a/llvm/lib/Target/X86/X86MCInstLower.cpp b/llvm/lib/Target/X86/X86MCInstLower.cpp
+index ad0946b4c331..dfbacb21e60c 100644
+--- llvm-project-llvmorg-23.1.8/llvm/lib/Target/X86/X86MCInstLower.cpp
++++ -
+@@ -790,6 +790,29 @@ static void emitX86Nops(MCStreamer &OS, unsigned NumBytes,
+   }
+ }
+ 
++// Emit the fixed encodings used by GCC and Cosmopolitan's object tools.
++static void emitPortCosmoNops(MCStreamer &OS, unsigned NumBytes) {
++  static constexpr unsigned char Nops[10][9] = {
++      {},
++      {0x90},
++      {0x66, 0x90},
++      {0x0f, 0x1f, 0x00},
++      {0x0f, 0x1f, 0x40, 0x00},
++      {0x0f, 0x1f, 0x44, 0x00, 0x00},
++      {0x66, 0x0f, 0x1f, 0x44, 0x00, 0x00},
++      {0x0f, 0x1f, 0x80, 0x00, 0x00, 0x00, 0x00},
++      {0x0f, 0x1f, 0x84, 0x00, 0x00, 0x00, 0x00, 0x00},
++      {0x66, 0x0f, 0x1f, 0x84, 0x00, 0x00, 0x00, 0x00, 0x00},
++  };
++
++  while (NumBytes) {
++    unsigned Size = std::min(NumBytes, 9U);
++    OS.emitBytes(
++        StringRef(reinterpret_cast<const char *>(Nops[Size]), Size));
++    NumBytes -= Size;
++  }
++}
++
+ void X86AsmPrinter::LowerSTATEPOINT(const MachineInstr &MI,
+                                     X86MCInstLower &MCIL) {
+   assert(Subtarget->is64Bit() && "Statepoint currently only supports X86-64");
+@@ -1308,7 +1331,10 @@ void X86AsmPrinter::LowerPATCHABLE_FUNCTION_ENTER(const MachineInstr &MI,
+   const Function &F = MF->getFunction();
+   if (F.hasFnAttribute("patchable-function-entry")) {
+     unsigned Num = F.getFnAttributeAsParsedInteger("patchable-function-entry");
+-    emitX86Nops(*OutStreamer, Num, Subtarget);
++    if (Subtarget->hasPortCosmo() && Subtarget->isTarget64BitLP64())
++      emitPortCosmoNops(*OutStreamer, Num);
++    else
++      emitX86Nops(*OutStreamer, Num, Subtarget);
+     return;
+   }
+   // We want to emit the following pattern:
+diff --git a/llvm/lib/Target/X86/X86TargetTransformInfo.cpp b/llvm/lib/Target/X86/X86TargetTransformInfo.cpp
+index e80fd692dfd4..aabd25b13700 100644
+--- llvm-project-llvmorg-23.1.8/llvm/lib/Target/X86/X86TargetTransformInfo.cpp
++++ -
+@@ -6795,6 +6795,11 @@ bool X86TTIImpl::areInlineCompatible(const Function *Caller,
+       CallerSubtarget.getInlineIgnoreFeatures();
+   FeatureBitset RealCallerBits = CallerBits & ~InlineIgnoreFeatures;
+   FeatureBitset RealCalleeBits = CalleeBits & ~InlineIgnoreFeatures;
++  const FeatureBitset &InlineMustMatchFeatures =
++      CallerSubtarget.getInlineMustMatchFeatures();
++  if ((RealCallerBits & InlineMustMatchFeatures) !=
++      (RealCalleeBits & InlineMustMatchFeatures))
++    return false;
+   if ((RealCallerBits & RealCalleeBits) != RealCalleeBits)
+     return false;
+ 
+diff --git a/llvm/test/CodeGen/AArch64/portcosmo-tls-emission.mir b/llvm/test/CodeGen/AArch64/portcosmo-tls-emission.mir
+new file mode 100644
+index 000000000000..89c6b0e34d31
+--- /dev/null
++++ llvm-project-llvmorg-23.1.8/llvm/test/CodeGen/AArch64/portcosmo-tls-emission.mir
+@@ -0,0 +1,70 @@
++# RUN: llc -mtriple=aarch64-linux-gnu -mattr=+portcosmo -start-before=aarch64-expand-pseudo -verify-machineinstrs %s -o - | FileCheck %s
++
++--- |
++  target triple = "aarch64-linux-gnu"
++
++  define void @tls_x0() {
++    ret void
++  }
++
++  define void @tls_x5() {
++    ret void
++  }
++
++  define void @tls_lr() {
++    ret void
++  }
++...
++---
++name: tls_x0
++tracksRegLiveness: true
++body: |
++  bb.0:
++    liveins: $lr
++    $x0 = MOVbaseTLSPortCosmo
++    STRXui $x0, $sp, 0
++    RET undef $lr
++...
++---
++name: tls_x5
++tracksRegLiveness: true
++body: |
++  bb.0:
++    liveins: $lr
++    $x5 = MOVbaseTLSPortCosmo
++    STRXui $x5, $sp, 0
++    RET undef $lr
++...
++---
++name: tls_lr
++tracksRegLiveness: true
++body: |
++  bb.0:
++    liveins: $lr
++    $lr = MOVbaseTLSPortCosmo
++    RET undef $lr
++...
++
++# CHECK-LABEL: tls_x0:
++# CHECK: str x30, [sp, -16]!
++# CHECK-NEXT: bl __get_tls_x0
++# CHECK-NEXT: ldr x30, [sp], 16
++# CHECK-NEXT: str x0, [sp]
++# CHECK-NEXT: ret
++
++# CHECK-LABEL: tls_x5:
++# CHECK: str x30, [sp, -16]!
++# CHECK-NEXT: bl __get_tls_x5
++# CHECK-NEXT: ldr x30, [sp], 16
++# CHECK-NEXT: str x5, [sp]
++# CHECK-NEXT: ret
++
++# CHECK-LABEL: tls_lr:
++# CHECK: str x0, [sp, -16]!
++# CHECK-NEXT: bl __get_tls_x0
++# CHECK-NEXT: mov x30, x0
++# CHECK-NEXT: ldr x0, [sp], 16
++# CHECK-NEXT: ret
++
++# CHECK-NOT: mrs
++# CHECK-NOT: x28
+diff --git a/llvm/test/CodeGen/AArch64/portcosmo-tls.ll b/llvm/test/CodeGen/AArch64/portcosmo-tls.ll
+new file mode 100644
+index 000000000000..91a1248a70dc
+--- /dev/null
++++ llvm-project-llvmorg-23.1.8/llvm/test/CodeGen/AArch64/portcosmo-tls.ll
+@@ -0,0 +1,55 @@
++; RUN: llc -mtriple=aarch64-linux-gnu -mattr=+portcosmo < %s | FileCheck %s --check-prefix=PORTCOSMO
++; RUN: llc -mtriple=aarch64-linux-gnu -mattr=+portcosmo,+reserve-x28 < %s | FileCheck %s --check-prefix=PORTCOSMO
++; RUN: llc -mtriple=aarch64-linux-gnu < %s | FileCheck %s --check-prefix=DEFAULT
++; RUN: llc -mtriple=aarch64-linux-gnu -mattr=+portcosmo -stop-after=aarch64-expand-pseudo < %s | FileCheck %s --check-prefix=EXPAND
++
++@local_exec_var = thread_local(localexec) global i64 0
++
++declare ptr @llvm.thread.pointer.p0()
++
++; PORTCOSMO-NOT: mrs
++; PORTCOSMO-NOT: x28
++; PORTCOSMO-LABEL: thread_pointer:
++; PORTCOSMO: str x30, [sp, -16]!
++; PORTCOSMO-NEXT: bl __get_tls_x0
++; PORTCOSMO-NEXT: ldr x30, [sp], 16
++; PORTCOSMO-NEXT: ret
++; PORTCOSMO-NOT: mrs
++; PORTCOSMO-NOT: x28
++
++; DEFAULT-NOT: __get_tls
++; DEFAULT-LABEL: thread_pointer:
++; DEFAULT: mrs x0, TPIDR_EL0
++; DEFAULT-NEXT: ret
++; DEFAULT-NOT: __get_tls
++
++define ptr @thread_pointer() {
++  %tp = call ptr @llvm.thread.pointer.p0()
++  ret ptr %tp
++}
++
++; PORTCOSMO-LABEL: local_exec:
++; PORTCOSMO: str x30, [sp, -16]!
++; PORTCOSMO-NEXT: bl __get_tls_x[[TP:[0-9]+]]
++; PORTCOSMO-NEXT: ldr x30, [sp], 16
++; PORTCOSMO-NEXT: add x[[TP]], x[[TP]], :tprel_hi12:local_exec_var
++; PORTCOSMO-NEXT: add x[[TP]], x[[TP]], :tprel_lo12_nc:local_exec_var
++; PORTCOSMO-NEXT: ldr x0, [x[[TP]]]
++; PORTCOSMO-NEXT: ret
++; PORTCOSMO-NOT: mrs
++; PORTCOSMO-NOT: x28
++
++; DEFAULT-LABEL: local_exec:
++; DEFAULT: mrs x[[TP:[0-9]+]], TPIDR_EL0
++; DEFAULT-NEXT: add x[[TP]], x[[TP]], :tprel_hi12:local_exec_var
++; DEFAULT-NEXT: add x[[TP]], x[[TP]], :tprel_lo12_nc:local_exec_var
++; DEFAULT-NEXT: ldr x0, [x[[TP]]]
++; DEFAULT-NEXT: ret
++; DEFAULT-NOT: __get_tls
++
++; EXPAND: MOVbaseTLSPortCosmo
++
++define i64 @local_exec() {
++  %value = load i64, ptr @local_exec_var
++  ret i64 %value
++}
+
+--- llvm-project-llvmorg-23.1.8/clang/lib/Serialization/ModuleCache.cpp
++++ llvm-project-llvmorg-23.1.8/clang/lib/Serialization/ModuleCache.cpp
 @@ -30,7 +30,7 @@
      llvm::sys::fs::file_status Status;
      if (std::error_code EC = llvm::sys::fs::status(Path, Status)) {
@@ -831,8 +1460,8 @@
        return EC;
  
      StringRef Dir = llvm::sys::path::parent_path(Path);
---- llvm-project-llvmorg-23.1.7/llvm/include/llvm/ADT/bit.h
-+++ llvm-project-llvmorg-23.1.7/llvm/include/llvm/ADT/bit.h
+--- llvm-project-llvmorg-23.1.8/llvm/include/llvm/ADT/bit.h
++++ llvm-project-llvmorg-23.1.8/llvm/include/llvm/ADT/bit.h
 @@ -30,7 +30,8 @@
  
  #if defined(__linux__) || defined(__GNU__) || defined(__HAIKU__) ||            \
@@ -843,8 +1472,8 @@
  #include <endian.h>
  #elif defined(_AIX)
  #include <sys/machine.h>
---- llvm-project-llvmorg-23.1.7/llvm/lib/Support/APFloat.cpp
-+++ llvm-project-llvmorg-23.1.7/llvm/lib/Support/APFloat.cpp
+--- llvm-project-llvmorg-23.1.8/llvm/lib/Support/APFloat.cpp
++++ llvm-project-llvmorg-23.1.8/llvm/lib/Support/APFloat.cpp
 @@ -40,6 +40,11 @@
  #define LIBC_NAMESPACE __llvm_libc_apfloat
  #define LIBC_MATH (LIBC_MATH_NO_ERRNO | LIBC_MATH_NO_EXCEPT)
@@ -857,8 +1486,8 @@
  #include "shared/math.h"
  #include "shared/math_check_exceptions.h"
  
---- llvm-project-llvmorg-23.1.7/llvm/lib/Support/Unix/Path.inc
-+++ llvm-project-llvmorg-23.1.7/llvm/lib/Support/Unix/Path.inc
+--- llvm-project-llvmorg-23.1.8/llvm/lib/Support/Unix/Path.inc
++++ llvm-project-llvmorg-23.1.8/llvm/lib/Support/Unix/Path.inc
 @@ -53,6 +53,8 @@
  #elif defined(__MVS__)
  #include "llvm/Support/AutoConvert.h"
@@ -913,8 +1542,8 @@
  #else
    return !!(STATVFS_F_FLAG(Vfs) & MNT_LOCAL);
  #endif
---- llvm-project-llvmorg-23.1.7/llvm/lib/Support/Unix/Signals.inc
-+++ llvm-project-llvmorg-23.1.7/llvm/lib/Support/Unix/Signals.inc
+--- llvm-project-llvmorg-23.1.8/llvm/lib/Support/Unix/Signals.inc
++++ llvm-project-llvmorg-23.1.8/llvm/lib/Support/Unix/Signals.inc
 @@ -925,7 +925,7 @@
    OS << "Stack dump without symbol names (ensure you have llvm-symbolizer in "
          "your PATH or set the environment var `LLVM_SYMBOLIZER_PATH` to point "
@@ -924,8 +1553,8 @@
    int width = 0;
    for (int i = 0; i < depth; ++i) {
      Dl_info dlinfo;
---- llvm-project-llvmorg-23.1.7/llvm/lib/Support/Unix/Threading.inc
-+++ llvm-project-llvmorg-23.1.7/llvm/lib/Support/Unix/Threading.inc
+--- llvm-project-llvmorg-23.1.8/llvm/lib/Support/Unix/Threading.inc
++++ llvm-project-llvmorg-23.1.8/llvm/lib/Support/Unix/Threading.inc
 @@ -410,7 +410,7 @@
    }
    return CPU_COUNT(&Enabled);
@@ -935,8 +1564,8 @@
  static int computeHostNumPhysicalCores() {
    return sysconf(_SC_NPROCESSORS_ONLN);
  }
---- llvm-project-llvmorg-23.1.7/llvm/lib/Support/VirtualOutputBackends.cpp
-+++ llvm-project-llvmorg-23.1.7/llvm/lib/Support/VirtualOutputBackends.cpp
+--- llvm-project-llvmorg-23.1.8/llvm/lib/Support/VirtualOutputBackends.cpp
++++ llvm-project-llvmorg-23.1.8/llvm/lib/Support/VirtualOutputBackends.cpp
 @@ -244,7 +244,8 @@
                                         OutputConfig Config,
                                         llvm::function_ref<Error()> CreateFile) {
@@ -947,8 +1576,8 @@
          Config.getNoImplyCreateDirectories())
        return Error(std::move(EC));
  
---- llvm-project-llvmorg-23.1.7/llvm/tools/dsymutil/DwarfLinkerForBinary.cpp
-+++ llvm-project-llvmorg-23.1.7/llvm/tools/dsymutil/DwarfLinkerForBinary.cpp
+--- llvm-project-llvmorg-23.1.8/llvm/tools/dsymutil/DwarfLinkerForBinary.cpp
++++ llvm-project-llvmorg-23.1.8/llvm/tools/dsymutil/DwarfLinkerForBinary.cpp
 @@ -177,7 +177,7 @@
    std::string Message = FE->message();
    Error E = FE->takeError();

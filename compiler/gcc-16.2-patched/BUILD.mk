@@ -1,5 +1,5 @@
 o/compiler/gcc-16.2-patched/downloaded:\
-	DL_COMMAND = test -d gcc || git clone --depth=1 --branch=portcosmo-16.2 https://github.com/jart/gcc gcc
+	DL_COMMAND = test -d gcc || git clone --depth=1 --branch=portcosmo-16.2 https://github.com/ahgamut/gcc gcc
 
 o/compiler/gcc-16.2-patched/checked: CHECK_COMMAND = $(DUMMYLINK0)
 o/compiler/gcc-16.2-patched/patched: PATCH_COMMAND = $(DUMMYLINK0)
