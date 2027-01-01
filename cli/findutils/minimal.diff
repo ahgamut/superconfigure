@@ -1,18 +1,50 @@
-diff -r --unified findutils-4.9.0a/gl/lib/canonicalize.c findutils-4.9.0/gl/lib/canonicalize.c
---- findutils-4.9.0a/gl/lib/canonicalize.c	2022-01-03 23:22:27.000000000 +0000
-+++ findutils-4.9.0/gl/lib/canonicalize.c	2023-12-04 23:59:36.887637494 +0000
-@@ -234,7 +234,6 @@
-             case ERANGE:
-               if (scratch_buffer_grow (rname_buf))
-                 break;
--              FALLTHROUGH;
-             case ENOMEM:
-               xalloc_die ();
+--- findutils-4.11.0/Makefile.am
++++ findutils-4.11.0/Makefile.am
+@@ -35,7 +35,7 @@
  
-diff -r --unified findutils-4.9.0a/xargs/xargs.c findutils-4.9.0/xargs/xargs.c
---- findutils-4.9.0a/xargs/xargs.c	2022-01-06 02:15:59.000000000 +0000
-+++ findutils-4.9.0/xargs/xargs.c	2023-12-04 23:59:36.891637935 +0000
-@@ -412,7 +412,7 @@
+ 
+ # "gnulib-tests" is the gnulib unit test dir.
+-SUBDIRS = gl build-aux lib find xargs locate doc po m4 gnulib-tests
++SUBDIRS = gl build-aux lib find xargs locate doc po m4
+ 
+ ALL_RECURSIVE_TARGETS =
+ 
+--- findutils-4.11.0/Makefile.in
++++ findutils-4.11.0/Makefile.in
+@@ -2810,7 +2810,7 @@
+ DISTCLEANFILES = tool-versions.txt
+ 
+ # "gnulib-tests" is the gnulib unit test dir.
+-SUBDIRS = gl build-aux lib find xargs locate doc po m4 gnulib-tests
++SUBDIRS = gl build-aux lib find xargs locate doc po m4
+ ALL_RECURSIVE_TARGETS = check-root
+ ACLOCAL_AMFLAGS = -I gl/m4 -I m4
+ TESTFILE_SUFFIXES = .exp .xo .xe .xi
+--- findutils-4.11.0/gl/lib/getlocalename_l-unsafe.c
++++ findutils-4.11.0/gl/lib/getlocalename_l-unsafe.c
+@@ -34,7 +34,7 @@
+ #endif
+ #include "setlocale_null.h"
+ 
+-#if (__GLIBC__ >= 2 && !defined __UCLIBC__) || (defined __linux__ && HAVE_LANGINFO_H) || defined __CYGWIN__
++#if (__GLIBC__ >= 2 && !defined __UCLIBC__) || (defined __linux__ && HAVE_LANGINFO_H) || defined __CYGWIN__ || defined __COSMOPOLITAN__
+ # include <langinfo.h>
+ #endif
+ #if defined __sun
+@@ -658,6 +658,10 @@
+       };
+       const char *name = ((struct __locale_t *) locale)->mb_cur_max == 4 ? "C.UTF-8" : "C";
+       return (struct string_with_storage) { name, STORAGE_INDEFINITE };
++#elif defined __COSMOPOLITAN__
++      /* Cosmopolitan supports the musl query without NL_LOCALE_NAME.  */
++      const char *name = nl_langinfo_l (_NL_LOCALE_NAME (category), locale);
++      return (struct string_with_storage) { name, STORAGE_OBJECT };
+ #else
+  #error "Please port gnulib getlocalename_l-unsafe.c to your platform! Report this to bug-gnulib."
+ #endif
+--- findutils-4.11.0/xargs/xargs.c
++++ findutils-4.11.0/xargs/xargs.c
+@@ -411,7 +411,7 @@
    /* We #define __STDC_LIMIT_MACROS above for its side effect on
     * <limits.h>, but we use it here to avoid getting what would
     * otherwise be a spurious compiler warning. */
