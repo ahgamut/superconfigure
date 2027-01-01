@@ -1,11 +1,10 @@
-diff -r --unified less-643a/edit.c less-643/edit.c
---- less-643a/edit.c	2023-07-20 22:43:14.000000000 +0000
-+++ less-643/edit.c	2023-12-05 00:00:15.251856729 +0000
+--- less-710/edit.c
++++ less-710/edit.c
 @@ -16,9 +16,7 @@
  #if HAVE_SYS_WAIT_H
  #include <sys/wait.h>
  #endif
--#if OS2
+-#if OS2 || __MVS__ || (defined WIFSIGNALED && defined WTERMSIG)
  #include <signal.h>
 -#endif
  

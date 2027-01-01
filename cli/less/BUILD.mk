@@ -1,5 +1,5 @@
 
-LESS_SRC := https://mirrors.ocf.berkeley.edu/gnu/less/less-643.tar.gz 
+LESS_SRC := https://www.greenwoodsoftware.com/less/less-710.tar.gz
 
 LESS_CONFIG_ARGS = --prefix=$$(COSMOS) CFLAGS="-Os"
 
