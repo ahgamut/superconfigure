@@ -1,18 +1,16 @@
-diff -r --unified wget-1.21a/lib/canonicalize.c wget-1.21/lib/canonicalize.c
---- wget-1.21a/lib/canonicalize.c	2020-12-31 15:53:23.000000000 +0000
-+++ wget-1.21/lib/canonicalize.c	2023-12-05 00:00:53.348046599 +0000
-@@ -238,7 +238,7 @@
+--- wget-1.25.0/lib/canonicalize.c
++++ wget-1.25.0/lib/canonicalize.c
+@@ -223,7 +223,7 @@
              case ERANGE:
-               if (scratch_buffer_grow (rname_buf))
+               if (scratch_buffer_grow (&bufs->rname))
                  break;
 -              FALLTHROUGH;
 +              // FALLTHROUGH;
              case ENOMEM:
                xalloc_die ();
  
-diff -r --unified wget-1.21a/lib/fseeko.c wget-1.21/lib/fseeko.c
---- wget-1.21a/lib/fseeko.c	2020-12-31 15:53:24.000000000 +0000
-+++ wget-1.21/lib/fseeko.c	2023-12-05 00:00:53.348046599 +0000
+--- wget-1.25.0/lib/fseeko.c
++++ wget-1.25.0/lib/fseeko.c
 @@ -46,6 +46,7 @@
      return EOF;
  #endif
@@ -28,3 +26,14 @@ diff -r --unified wget-1.21a/lib/fseeko.c wget-1.21/lib/fseeko.c
 +#endif
    return fseeko (fp, offset, whence);
  }
+--- wget-1.25.0/src/openssl.c
++++ wget-1.25.0/src/openssl.c
+@@ -226,7 +226,7 @@
+       break;
+ 
+     case secure_protocol_sslv3:
+-#ifndef OPENSSL_NO_SSL3_METHOD
++#if !defined(OPENSSL_NO_SSL3_METHOD) && OPENSSL_VERSION_NUMBER < 0x40000000L
+       meth = SSLv3_client_method ();
+ #endif
+       break;
