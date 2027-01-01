@@ -1,11 +1,11 @@
 
-LINKS_SRC := http://links.twibright.com/download/links-2.29.tar.gz
+LINKS_SRC := http://links.twibright.com/download/links-2.30.tar.gz
 
 LINKS_DEPS := lib/ncurses lib/openssl lib/libuuid \
 			  compress/brotli
 
 LINKS_CONFIG_ARGS = --prefix=$$(COSMOS)\
-    --with-ssl=$$(COSMOS)/ssl --disable-ipv6 \
+    --with-ssl=$$(COSMOS) --disable-ipv6 \
     --datadir=$$(COSMOS)/share --sysconfdir=$$(COSMOS)/share\
     --without-openmp  --without-svgalib  --without-x\
     --without-fb      --without-directfb --without-pmshell\
