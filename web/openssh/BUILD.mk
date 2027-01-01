@@ -1,5 +1,5 @@
 
-OPENSSH_SRC := https://github.com/openssh/openssh-portable/archive/refs/tags/V_9_7_P1.tar.gz
+OPENSSH_SRC := https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-10.7p2.tar.gz
 OPENSSH_DEPS := lib/openssl cosmo-repo/base
 
 OPENSSH_CONFIG_ARGS = --prefix=$$(COSMOS) \
