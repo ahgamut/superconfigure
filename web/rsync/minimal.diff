@@ -1,7 +1,6 @@
-diff -r --unified rsync-3.5.2/io.c rsync-3.5.2a/io.c
---- rsync-3.5.2/io.c	2026-10-15 08:59:02.000000000 +0800
-+++ rsync-3.5.2a/io.c	2026-11-14 23:33:16.000000000 +0800
-@@ -393,12 +393,12 @@
+--- rsync-3.5.3/io.c
++++ rsync-3.5.3/io.c
+@@ -399,12 +399,12 @@
  	if (got_sigusr2)	/* receiver told to wrap up before this (batch) write */
  		receive_sigusr2();
  
@@ -13,9 +12,9 @@ diff -r --unified rsync-3.5.2/io.c rsync-3.5.2a/io.c
  		if (errno != EINTR && errno != EWOULDBLOCK && errno != EAGAIN) {
 -		  write_failed:
  			rsyserr(FERROR, errno,
- 				"safe_write failed to write %" SIZE_T_FMT_MOD "d bytes to %s",
+ 				"safe_write failed to write %" SIZE_T_FMT_MOD "u bytes to %s",
  				(SIZE_T_FMT_CAST)len, what_fd_is(fd));
-@@ -1090,7 +1090,7 @@
+@@ -1169,7 +1169,7 @@
  	static int growing_msg_buffer;
  	char *hdr;
  	size_t needed, pos;
@@ -24,7 +23,7 @@ diff -r --unified rsync-3.5.2/io.c rsync-3.5.2a/io.c
  
  	if (!OUT_MULTIPLEXED)
  		return 0;
-@@ -1870,7 +1870,7 @@
+@@ -1994,7 +1994,7 @@
  		if (tag == MSG_ERROR_SOCKET)
  			msgs2stderr = 1;
  		/* FALL THROUGH */
@@ -33,10 +32,9 @@ diff -r --unified rsync-3.5.2/io.c rsync-3.5.2a/io.c
  	case MSG_ERROR:
  	case MSG_ERROR_XFER:
  	case MSG_WARNING:
-diff -r --unified rsync-3.5.2/log.c rsync-3.5.2a/log.c
---- rsync-3.5.2/log.c	2026-10-15 08:59:02.000000000 +0800
-+++ rsync-3.5.2a/log.c	2026-11-14 23:33:29.000000000 +0800
-@@ -440,7 +440,7 @@
+--- rsync-3.5.3/log.c
++++ rsync-3.5.3/log.c
+@@ -629,7 +629,7 @@
  			if (msg == MSG_ERROR)
  				msg = MSG_ERROR_XFER;
  			else if (msg == MSG_WARNING)
@@ -45,10 +43,9 @@ diff -r --unified rsync-3.5.2/log.c rsync-3.5.2a/log.c
  		}
  		/* Pass the message to the non-server side. */
  		if (send_msg(msg, buf, len, !is_utf8))
-diff -r --unified rsync-3.5.2/rsync.h rsync-3.5.2a/rsync.h
---- rsync-3.5.2/rsync.h	2026-11-03 16:11:59.000000000 +0800
-+++ rsync-3.5.2a/rsync.h	2026-11-14 23:33:41.000000000 +0800
-@@ -293,7 +293,7 @@
+--- rsync-3.5.3/rsync.h
++++ rsync-3.5.3/rsync.h
+@@ -297,7 +297,7 @@
   * values must all be present here with identical numbers. */
  enum msgcode {
  	MSG_DATA=0,	/* raw data on the multiplexed stream */
