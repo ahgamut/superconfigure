@@ -1,6 +1,6 @@
---- tcl-core-8-6-14/unix/tclUnixFCmd.c	2024-02-21 15:49:48.000000000 +0000
-+++ -	2024-04-19 22:50:53.058187640 +0000
-@@ -516,10 +516,12 @@
+--- tcl9.1.0/unix/tclUnixFCmd.c
++++ tcl9.1.0/unix/tclUnixFCmd.c
+@@ -487,10 +487,12 @@
  	    return TCL_ERROR;
  	}
  	return CopyFileAtts(src, dst, statBufPtr);
@@ -13,8 +13,8 @@
  	return CopyFileAtts(src, dst, statBufPtr);
      default:
  	return TclUnixCopyFile(src, dst, statBufPtr, 0);
---- tcl-core-8-6-14/unix/Makefile.in	2024-02-21 15:49:48.000000000 +0000
-+++ -	2024-04-19 23:04:47.519003316 +0000
+--- tcl9.1.0/unix/Makefile.in
++++ tcl9.1.0/unix/Makefile.in
 @@ -38,7 +38,7 @@
  INSTALL_ROOT		= $(DESTDIR)
  
