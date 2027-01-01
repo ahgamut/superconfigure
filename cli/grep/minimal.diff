@@ -1,0 +1,22 @@
+--- grep-3.12/Makefile.am
++++ grep-3.12/Makefile.am
+@@ -17,7 +17,7 @@
+ #
+ AUTOMAKE_OPTIONS = gnu 1.12
+ 
+-SUBDIRS = po lib doc src tests gnulib-tests
++SUBDIRS = po lib doc src tests
+ 
+ EXTRA_DIST =		\
+   .mailmap		\
+--- grep-3.12/Makefile.in
++++ grep-3.12/Makefile.in
+@@ -2399,7 +2399,7 @@
+ # along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ #
+ AUTOMAKE_OPTIONS = gnu 1.12
+-SUBDIRS = po lib doc src tests gnulib-tests
++SUBDIRS = po lib doc src tests
+ EXTRA_DIST = \
+   .mailmap		\
+   ChangeLog-2009	\
