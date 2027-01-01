@@ -1,5 +1,239 @@
---- cmake-4.0.3/Source/kwsys/CMakeLists.txt	2025-06-12 14:31:35.000000000 +0000
-+++ -	2025-06-14 16:56:32.347534683 +0000
+--- cmake-4.5.2/Source/CTest/cmProcess.cxx
++++ cmake-4.5.2/Source/CTest/cmProcess.cxx
+@@ -570,6 +570,84 @@
+       snprintf(buf, sizeof(buf), fmt, this->ExitValue);
+       exception_str.assign(buf);
+   }
++#elif defined(__COSMOPOLITAN__)
++  if (this->Signal == SIGSEGV) {
++      exception_str = "Segmentation fault";
++  } else if (this->Signal == SIGBUS) {
++      exception_str = "Bus error";
++  } else if (this->Signal == SIGFPE) {
++      exception_str = "Floating-point exception";
++  } else if (this->Signal == SIGILL) {
++      exception_str = "Illegal instruction";
++  } else if (this->Signal == SIGILL) {
++      exception_str = "User interrupt";
++  } else if (this->Signal == SIGABRT) {
++      exception_str = "Subprocess aborted";
++  } else if (this->Signal == SIGKILL) {
++      exception_str = "Subprocess killed";
++  } else if (this->Signal == SIGTERM) {
++      exception_str = "Subprocess terminated";
++  } else if (this->Signal == SIGHUP) {
++      exception_str = "SIGHUP";
++  } else if (this->Signal == SIGQUIT) {
++      exception_str = "SIGQUIT";
++  } else if (this->Signal == SIGTRAP) {
++      exception_str = "SIGTRAP";
++  } else if (this->Signal == SIGIOT) {
++      exception_str = "SIGIOT";
++  } else if (this->Signal == SIGUSR1) {
++      exception_str = "SIGUSR1";
++  } else if (this->Signal == SIGUSR2) {
++      exception_str = "SIGUSR2";
++  } else if (this->Signal == SIGPIPE) {
++      exception_str = "SIGPIPE";
++  } else if (this->Signal == SIGALRM) {
++      exception_str = "SIGALRM";
++#ifdef SIGSTKFLT
++  } else if (this->Signal == SIGSTKFLT) {
++      exception_str = "SIGSTKFLT";
++#endif
++  } else if (this->Signal == SIGCHLD) {
++      exception_str = "SIGCHLD";
++  } else if (this->Signal == SIGCONT) {
++      exception_str = "SIGCONT";
++  } else if (this->Signal == SIGSTOP) {
++      exception_str = "SIGSTOP";
++  } else if (this->Signal == SIGTSTP) {
++      exception_str = "SIGTSTP";
++  } else if (this->Signal == SIGTTIN) {
++      exception_str = "SIGTTIN";
++  } else if (this->Signal == SIGTTOU) {
++      exception_str = "SIGTTOU";
++  } else if (this->Signal == SIGURG) {
++      exception_str = "SIGURG";
++  } else if (this->Signal == SIGXCPU) {
++      exception_str = "SIGXCPU";
++  } else if (this->Signal == SIGXFSZ) {
++      exception_str = "SIGXFSZ";
++  } else if (this->Signal == SIGVTALRM) {
++      exception_str = "SIGVTALRM";
++  } else if (this->Signal == SIGPROF) {
++      exception_str = "SIGPROF";
++  } else if (this->Signal == SIGWINCH) {
++      exception_str = "SIGWINCH";
++#ifdef SIGPOLL
++  } else if (this->Signal == SIGPOLL) {
++      exception_str = "SIGPOLL";
++#endif
++#ifdef SIGIO
++  } else if (this->Signal == SIGIO) {
++      exception_str = "SIGIO";
++#endif
++#ifdef SIGPWR
++  } else if (this->Signal == SIGPWR) {
++      exception_str = "SIGPWR";
++#endif
++  } else if (this->Signal == SIGSYS) {
++      exception_str = "SIGSYS";
++  } else {
++      exception_str = cmStrCat("Signal ", this->Signal);
++  }
+ #else
+   switch (this->Signal) {
+ #  ifdef SIGSEGV
+--- cmake-4.5.2/Source/cmUVProcessChain.cxx
++++ cmake-4.5.2/Source/cmUVProcessChain.cxx
+@@ -654,6 +654,92 @@
+       }
+     }
+   }
++#elif defined(__COSMOPOLITAN__)
++  if (this->Finished && this->TermSignal) {
++    if (this->TermSignal == SIGSEGV) {
++        return std::make_pair(ExceptionCode::Fault, "Segmentation fault");
++    } else if (this->TermSignal == SIGBUS) {
++        return std::make_pair(ExceptionCode::Fault, "Bus error");
++    } else if (this->TermSignal == SIGFPE) {
++        return std::make_pair(ExceptionCode::Numerical,
++                              "Floating-point exception");
++    } else if (this->TermSignal == SIGILL) {
++        return std::make_pair(ExceptionCode::Illegal, "Illegal instruction");
++    } else if (this->TermSignal == SIGINT) {
++        return std::make_pair(ExceptionCode::Interrupt, "User interrupt");
++    } else if (this->TermSignal == SIGABRT) {
++        return std::make_pair(ExceptionCode::Other, "Subprocess aborted");
++    } else if (this->TermSignal == SIGKILL) {
++        return std::make_pair(ExceptionCode::Other, "Subprocess killed");
++    } else if (this->TermSignal == SIGTERM) {
++        return std::make_pair(ExceptionCode::Other, "Subprocess terminated");
++    } else if (this->TermSignal == SIGHUP) {
++        return std::make_pair(ExceptionCode::Other, "SIGHUP");
++    } else if (this->TermSignal == SIGQUIT) {
++        return std::make_pair(ExceptionCode::Other, "SIGQUIT");
++    } else if (this->TermSignal == SIGTRAP) {
++        return std::make_pair(ExceptionCode::Other, "SIGTRAP");
++    } else if (this->TermSignal == SIGIOT) {
++        return std::make_pair(ExceptionCode::Other, "SIGIOT");
++    } else if (this->TermSignal == SIGUSR1) {
++        return std::make_pair(ExceptionCode::Other, "SIGUSR1");
++    } else if (this->TermSignal == SIGUSR2) {
++        return std::make_pair(ExceptionCode::Other, "SIGUSR2");
++    } else if (this->TermSignal == SIGPIPE) {
++        return std::make_pair(ExceptionCode::Other, "SIGPIPE");
++    } else if (this->TermSignal == SIGALRM) {
++        return std::make_pair(ExceptionCode::Other, "SIGALRM");
++#ifdef SIGSTKFLT
++    } else if (this->TermSignal == SIGSTKFLT) {
++        return std::make_pair(ExceptionCode::Other, "SIGSTKFLT");
++#endif
++    } else if (this->TermSignal == SIGCHLD) {
++        return std::make_pair(ExceptionCode::Other, "SIGCHLD");
++    } else if (this->TermSignal == SIGFPE) {
++        return std::make_pair(ExceptionCode::Other, "SIGCLD");
++    } else if (this->TermSignal == SIGCONT) {
++        return std::make_pair(ExceptionCode::Other, "SIGCONT");
++    } else if (this->TermSignal == SIGSTOP) {
++        return std::make_pair(ExceptionCode::Other, "SIGSTOP");
++    } else if (this->TermSignal == SIGTSTP) {
++        return std::make_pair(ExceptionCode::Other, "SIGTSTP");
++    } else if (this->TermSignal == SIGTTIN) {
++        return std::make_pair(ExceptionCode::Other, "SIGTTIN");
++    } else if (this->TermSignal == SIGTTOU) {
++        return std::make_pair(ExceptionCode::Other, "SIGTTOU");
++    } else if (this->TermSignal == SIGURG) {
++        return std::make_pair(ExceptionCode::Other, "SIGURG");
++    } else if (this->TermSignal == SIGXCPU) {
++        return std::make_pair(ExceptionCode::Other, "SIGXCPU");
++    } else if (this->TermSignal == SIGXFSZ) {
++        return std::make_pair(ExceptionCode::Other, "SIGXFSZ");
++    } else if (this->TermSignal == SIGVTALRM) {
++        return std::make_pair(ExceptionCode::Other, "SIGVTALRM");
++    } else if (this->TermSignal == SIGPROF) {
++        return std::make_pair(ExceptionCode::Other, "SIGPROF");
++    } else if (this->TermSignal == SIGWINCH) {
++        return std::make_pair(ExceptionCode::Other, "SIGWINCH");
++#ifdef SIGPOLL
++    } else if (this->TermSignal == SIGPOLL) {
++        return std::make_pair(ExceptionCode::Other, "SIGPOLL");
++#endif
++#ifdef SIGIO
++    } else if (this->TermSignal == SIGIO) {
++        return std::make_pair(ExceptionCode::Other, "SIGIO");
++#endif
++#ifdef SIGPWR
++    } else if (this->TermSignal == SIGPWR) {
++        return std::make_pair(ExceptionCode::Other, "SIGPWR");
++#endif
++    } else if (this->TermSignal == SIGSYS) {
++        return std::make_pair(ExceptionCode::Other, "SIGSYS");
++    } else {
++        char buf[256];
++        snprintf(buf, sizeof(buf), "Signal %d", this->TermSignal);
++        return std::make_pair(ExceptionCode::Other, buf);
++    }
++  }
++
+ #else
+   if (this->Finished && this->TermSignal) {
+     switch (this->TermSignal) {
+--- cmake-4.5.2/Source/cmSystemTools.cxx
++++ cmake-4.5.2/Source/cmSystemTools.cxx
+@@ -3311,6 +3311,20 @@
+       return true;
+     }
+   }
++#ifdef __COSMOPOLITAN__
++  // Fat Cosmopolitan binaries keep their resources under /zip.
++  std::string const zipRoot = cmStrCat("/zip", CMAKE_DATA_DIR);
++  if (zipRoot != cmSystemToolsCMakeRoot &&
++      cmSystemTools::FileExists(
++        cmStrCat(zipRoot, "/Modules/CMake.cmake"))) {
++    cmSystemToolsCMakeRoot = zipRoot;
++    if (cmSystemTools::FileExists(
++          cmStrCat("/zip", CMAKE_DOC_DIR "/html/index.html"))) {
++      cmSystemToolsHTMLDoc = cmStrCat("/zip", CMAKE_DOC_DIR "/html");
++    }
++    return true;
++  }
++#endif
+   return false;
+ }
+ 
+@@ -3376,9 +3390,13 @@
+   if (!found) {
+     FindCMakeResourcesInBuildTree(exe_dir);
+   }
++#ifdef __COSMOPOLITAN__
++  cmSystemToolsCMakeCommand = exe;
++#else
+   cmSystemToolsCMakeCommand =
+     cmStrCat(exe_dir, "/cmake", cmSystemTools::GetExecutableExtension());
+ #endif
++#endif
+   cmSystemToolsCTestCommand =
+     cmStrCat(exe_dir, "/ctest", cmSystemTools::GetExecutableExtension());
+   cmSystemToolsCPackCommand =
+--- cmake-4.5.2/Source/cmGlobalNinjaGenerator.cxx
++++ cmake-4.5.2/Source/cmGlobalNinjaGenerator.cxx
+@@ -2118,6 +2118,12 @@
+ 
+   for (auto const& localGen : this->LocalGenerators) {
+     for (std::string const& fi : localGen->GetMakefile()->GetListFiles()) {
++#ifdef __COSMOPOLITAN__
++      // Host tools cannot stat resources inside the running APE's ZIP.
++      if (cmHasLiteralPrefix(fi, "/zip/")) {
++        continue;
++      }
++#endif
+       reBuild.ImplicitDeps.push_back(this->ConvertToNinjaPath(fi));
+     }
+   }
+--- cmake-4.5.2/Source/kwsys/CMakeLists.txt
++++ cmake-4.5.2/Source/kwsys/CMakeLists.txt
 @@ -138,7 +138,7 @@
    # Enable all components.
    set(KWSYS_USE_Base64 1)
@@ -9,165 +243,210 @@
    set(KWSYS_USE_Encoding 1)
    set(KWSYS_USE_Glob 1)
    set(KWSYS_USE_MD5 1)
---- ./cmake-4.0.3/Utilities/cmlibuv/include/uv.h	2025-06-12 14:31:35.000000000 +0000
-+++ -	2025-06-14 17:03:22.020986355 +0000
-@@ -187,12 +187,14 @@
-   XX(GETNAMEINFO, getnameinfo)                                                \
-   XX(RANDOM, random)                                                          \
+--- cmake-4.5.2/Utilities/cmlibuv/CMakeLists.txt
++++ cmake-4.5.2/Utilities/cmlibuv/CMakeLists.txt
+@@ -209,7 +209,7 @@
+     )
+ endif()
  
--typedef enum {
--#define XX(code, _) UV_ ## code = UV__ ## code,
-+typedef int uv_errno_t;
+-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
++if(CMAKE_SYSTEM_NAME STREQUAL "Linux" AND NOT COSMOPOLITAN)
+   list(APPEND uv_libraries dl rt)
+   list(APPEND uv_headers
+     include/uv/linux.h
+@@ -337,6 +337,25 @@
+     )
+ endif()
+ 
++if(COSMOPOLITAN)
++  list(APPEND uv_libraries dl rt)
++  list(APPEND uv_headers
++    include/uv/posix.h
++    )
++  list(APPEND uv_defines _GNU_SOURCE)
++  list(APPEND uv_sources
++    src/unix/bsd-ifaddrs.c
++    src/unix/cygwin.c
++    src/unix/no-fsevents.c
++    src/unix/no-proctitle.c
++    src/unix/posix-hrtime.c
++    src/unix/posix-poll.c
++    src/unix/procfs-exepath.c
++    src/unix/sysinfo-loadavg.c
++    src/unix/sysinfo-memory.c
++    )
++endif()
 +
-+// typedef enum {
-+#define XX(code, _) uv_errno_t UV_ ## code = UV__ ## code;
-   UV_ERRNO_MAP(XX)
- #undef XX
--  UV_ERRNO_MAX = UV__EOF - 1
--} uv_errno_t;
-+  uv_errno_t UV_ERRNO_MAX = UV__EOF - 1;
-+// } uv_errno_t;
+ include_directories(
+   ${uv_includes}
+   ${KWSYS_HEADER_ROOT}
+--- cmake-4.5.2/Utilities/cmlibuv/include/uv/errno.h
++++ cmake-4.5.2/Utilities/cmlibuv/include/uv/errno.h
+@@ -50,6 +50,14 @@
+ /* Only map to the system errno on non-Windows platforms. It's apparently
+  * a fairly common practice for Windows programmers to redefine errno codes.
+  */
++
++#if defined(__COSMOPOLITAN__)
++/* Cosmo hass isuess with the libuv macro magic for errno. Therfore use
++ * the _WIN32 code path.
++ */
++#define _WIN32
++#endif
++
+ #if defined(E2BIG) && !defined(_WIN32)
+ # define UV__E2BIG UV__ERR(E2BIG)
+ #else
+@@ -480,4 +488,8 @@
+ # define UV__ENOEXEC (-4022)
+ #endif
  
- typedef enum {
-   UV_UNKNOWN_HANDLE = 0,
-
---- cmake-4.0.3/Utilities/cmlibuv/src/uv-common.c	2025-06-14 17:11:14.264665056 +0000
-+++ -	2025-06-14 17:11:18.077715410 +0000
-@@ -257,8 +257,12 @@
- #ifdef _WIN32
++#if defined(__COSMOPOLITAN__)
++#undef _WIN32
++#endif
++
+ #endif /* UV_ERRNO_H_ */
+--- cmake-4.5.2/Utilities/cmlibuv/include/uv/unix.h
++++ cmake-4.5.2/Utilities/cmlibuv/include/uv/unix.h
+@@ -73,7 +73,8 @@
+       defined(__MSYS__)   || \
+       defined(__HAIKU__)  || \
+       defined(__QNX__)    || \
+-      defined(__GNU__)
++      defined(__GNU__)    || \
++      defined(__COSMOPOLITAN__)
+ # include "posix.h"
+ #endif
+ 
+--- cmake-4.5.2/Utilities/cmlibuv/src/unix/bsd-ifaddrs.c
++++ cmake-4.5.2/Utilities/cmlibuv/src/unix/bsd-ifaddrs.c
+@@ -27,7 +27,8 @@
+ 
+ #include <ifaddrs.h>
+ #include <net/if.h>
+-#if !defined(__CYGWIN__) && !defined(__MSYS__) && !defined(__GNU__)
++#if !defined(__CYGWIN__) && !defined(__MSYS__) && \
++    !defined(__GNU__) && !defined(__COSMOPOLITAN__)
+ #include <net/if_dl.h>
+ #endif
+ 
+@@ -40,7 +41,8 @@
+     return 1;
+   if (ent->ifa_addr == NULL)
+     return 1;
+-#if !defined(__CYGWIN__) && !defined(__MSYS__) && !defined(__GNU__)
++#if !defined(__CYGWIN__) && !defined(__MSYS__) && \
++    !defined(__GNU__) && !defined(__COSMOPOLITAN__)
+   /*
+    * If `exclude_type` is `UV__EXCLUDE_IFPHYS`, return whether `sa_family`
+    * equals `AF_LINK`. Otherwise, the result depends on the operating
+@@ -130,7 +132,8 @@
+     address++;
+   }
+ 
+-#if !(defined(__CYGWIN__) || defined(__MSYS__)) && !defined(__GNU__)
++#if !(defined(__CYGWIN__) || defined(__MSYS__)) && \
++    !defined(__GNU__) && !defined(__COSMOPOLITAN__)
+   /* Fill in physical addresses for each interface */
+   for (ent = addrs; ent != NULL; ent = ent->ifa_next) {
+     int i;
+--- cmake-4.5.2/Utilities/cmlibuv/src/unix/getaddrinfo.c
++++ cmake-4.5.2/Utilities/cmlibuv/src/unix/getaddrinfo.c
+@@ -32,6 +32,10 @@
+ #include <string.h>
+ #include <net/if.h> /* if_indextoname() */
+ 
++#ifdef __COSMOPOLITAN__
++#include <sys/ioctl.h>
++#endif
++
+ /* EAI_* constants. */
+ #include <netdb.h>
+ 
+@@ -227,7 +231,7 @@
+     freeaddrinfo(ai);
+ }
+ 
+-
++#if !defined(__COSMOPOLITAN__)
+ int uv_if_indextoname(unsigned int ifindex, char* buffer, size_t* size) {
+   char ifname_buf[UV_IF_NAMESIZE];
+   size_t len;
+@@ -251,7 +255,37 @@
+ 
+   return 0;
+ }
++#else
++int uv_if_indextoname(unsigned int index, char *name, size_t* size) {
++  int fd = socket(AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC, AF_UNSPEC);
+ 
++  if (fd == -1)
++    return ENXIO;
++
++  struct ifreq ifr;
++  ifr.ifr_ifindex = index;
++
++  int res = 0;
++  int ret = ioctl(fd, SIOCGIFNAME, &ifr, &res);
++  close(fd);
++
++  if (ret) {
++    if(ret == ENODEV)
++      return ENXIO;
++    return ret;
++  }
++
++  if (*size <= IF_NAMESIZE) {
++    *size = IF_NAMESIZE + 1;
++    return UV_ENOBUFS;
++  }
++
++  strncpy(name, ifr.ifr_name, IF_NAMESIZE);
++
++  return 0;
++}
++#endif
++
+ int uv_if_indextoiid(unsigned int ifindex, char* buffer, size_t* size) {
+   return uv_if_indextoname(ifindex, buffer, size);
+ }
+--- cmake-4.5.2/Utilities/cmlibuv/src/unix/thread.c
++++ cmake-4.5.2/Utilities/cmlibuv/src/unix/thread.c
+@@ -743,7 +743,7 @@
+   if (err)
+     return UV__ERR(err);
+ 
+-#if !defined(__hpux)
++#if !defined(__hpux) && !defined(__COSMOPOLITAN__)
+   err = pthread_condattr_setclock(&attr, CLOCK_MONOTONIC);
+   if (err)
+     goto error2;
+--- cmake-4.5.2/Utilities/cmlibuv/src/unix/udp.c
++++ cmake-4.5.2/Utilities/cmlibuv/src/unix/udp.c
+@@ -861,6 +861,7 @@
+     !defined(__DragonFly__) &&                                      \
+     (!defined(__APPLE__) || (MAC_OS_X_VERSION_MAX_ALLOWED >= 1070)) && \
+     !defined(__GNU__) &&                                            \
++    !defined(__COSMOPOLITAN__) &&                                   \
+     !defined(QNX_IOPKT)
+ static int uv__udp_set_source_membership4(uv_udp_t* handle,
+                                           const struct sockaddr_in* multicast_addr,
+@@ -1075,6 +1076,7 @@
+     !defined(__DragonFly__) &&                                      \
+     (!defined(__APPLE__) || (MAC_OS_X_VERSION_MAX_ALLOWED >= 1070)) && \
+     !defined(__GNU__) &&                                            \
++    !defined(__COSMOPOLITAN__) &&                                   \
+     !defined(QNX_IOPKT)
+   int err;
+   union uv__sockaddr mcast_addr;
+--- cmake-4.5.2/Utilities/cmlibuv/src/uv-common.c
++++ cmake-4.5.2/Utilities/cmlibuv/src/uv-common.c
+@@ -292,7 +292,7 @@
+ 
+     zone_index++; /* skip '%' */
+     /* NOTE: unknown interface (id=0) is silently ignored */
+-#ifdef _WIN32
++#if defined(_WIN32) || defined(__COSMOPOLITAN__)
      addr->sin6_scope_id = atoi(zone_index);
  #else
-+#ifdef __COSMOPOLITAN__
-+    addr->sin6_scope_id = 0;
-+#else
      addr->sin6_scope_id = if_nametoindex(zone_index);
- #endif
-+#endif
-   }
- 
-   return uv_inet_pton(AF_INET6, ip, &addr->sin6_addr);
-
---- cmake-4.0.3/Source/CMakeLists.txt	2025-06-12 14:31:35.000000000 +0000
-+++ -	2025-06-14 17:16:00.430155414 +0000
-@@ -186,8 +186,6 @@
-   cmDependsCompiler.h
-   cmDocumentation.cxx
-   cmDocumentationFormatter.cxx
--  cmDynamicLoader.cxx
--  cmDynamicLoader.h
-   cmDyndepCollation.cxx
-   cmDyndepCollation.h
-   cmELF.h
-
---- cmake-4.0.3/Source/cmakemain.cxx	2025-06-14 17:22:39.045441436 +0000
-+++ -	2025-06-14 17:22:46.170723652 +0000
-@@ -43,7 +43,7 @@
- 
- #ifndef CMAKE_BOOTSTRAP
- #  include "cmDocumentation.h"
--#  include "cmDynamicLoader.h"
-+// #  include "cmDynamicLoader.h"
- #endif
- 
- #include "cmsys/Encoding.hxx"
-@@ -1177,7 +1177,7 @@
-     }
-   }
-   int ret = do_cmake(ac, av);
--#ifndef CMAKE_BOOTSTRAP
-+#if 0 && CMAKE_BOOTSTRAP
-   cmDynamicLoader::FlushCache();
- #endif
-   if (uv_loop_t* loop = uv_default_loop()) {
-
---- cmake-4.0.3/Source/cmCTest.cxx	2025-06-14 17:23:14.801481974 +0000
-+++ -	2025-06-14 17:23:18.774038193 +0000
-@@ -47,7 +47,7 @@
- #include "cmCTestTestHandler.h"
- #include "cmCTestTypes.h"
- #include "cmCommandLineArgument.h"
--#include "cmDynamicLoader.h"
-+// #include "cmDynamicLoader.h"
- #include "cmExecutionStatus.h"
- #include "cmGeneratedFileStream.h"
- #include "cmGlobalGenerator.h"
-@@ -2731,7 +2731,7 @@
- int cmCTest::RunCMakeAndTest()
- {
-   int retv = this->Impl->BuildAndTest.Run();
--#ifndef CMAKE_BOOTSTRAP
-+#if 0 && CMAKE_BOOTSTRAP
-   cmDynamicLoader::FlushCache();
- #endif
-   return retv;
-
---- cmake-4.0.3/Source/cmUVProcessChain.cxx	2025-06-14 17:39:24.462581122 +0000
-+++ -	2025-06-14 17:39:28.063869837 +0000
-@@ -573,6 +573,7 @@
- #else
-   if (this->Finished && this->TermSignal) {
-     switch (this->TermSignal) {
-+#if 0
- #  ifdef SIGSEGV
-       case SIGSEGV:
-         return std::make_pair(ExceptionCode::Fault, "Segmentation fault");
-@@ -721,6 +722,7 @@
-         return std::make_pair(ExceptionCode::Other, "SIGUNUSED");
- #    endif
- #  endif
-+#endif
-       default: {
-         char buf[256];
-         snprintf(buf, sizeof(buf), "Signal %d", this->TermSignal);
-
---- cmake-4.0.3/Utilities/cmlibuv/src/unix/udp.c	2025-06-14 17:43:22.070850509 +0000
-+++ -	2025-06-14 17:43:26.759616301 +0000
-@@ -950,6 +950,9 @@
-                                           const char* interface_addr,
-                                           const struct sockaddr_in* source_addr,
-                                           uv_membership membership) {
-+#ifdef __COSMOPOLITAN__
-+  return UV_EINVAL;
-+#else
-   struct ip_mreq_source mreq;
-   int optname;
-   int err;
-@@ -987,6 +990,7 @@
-   }
- 
-   return 0;
-+#endif
- }
- 
- 
-@@ -995,6 +999,9 @@
-                                           const char* interface_addr,
-                                           const struct sockaddr_in6* source_addr,
-                                           uv_membership membership) {
-+#ifdef __COSMOPOLITAN__
-+    return UV_EINVAL;
-+#else
-   struct group_source_req mreq;
-   struct sockaddr_in6 addr6;
-   int optname;
-@@ -1036,6 +1043,7 @@
-   }
- 
-   return 0;
-+#endif
- }
- #endif
- 
---- cmake-4.0.3/Utilities/cmlibuv/src/unix/getaddrinfo.c	2025-06-14 17:45:03.138965102 +0000
-+++ -	2025-06-14 17:45:07.071929113 +0000
-@@ -230,8 +230,8 @@
-   if (buffer == NULL || size == NULL || *size == 0)
-     return UV_EINVAL;
- 
--  if (if_indextoname(ifindex, ifname_buf) == NULL)
--    return UV__ERR(errno);
-+  if (1 /* if_indextoname(ifindex, ifname_buf) == NULL */)
-+    return UV_ENOSYS;
- 
-   len = strnlen(ifname_buf, sizeof(ifname_buf));
- 
