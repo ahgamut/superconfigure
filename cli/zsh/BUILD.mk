@@ -1,5 +1,5 @@
 
-ZSH_SRC := https://sourceforge.net/projects/zsh/files/zsh/5.9/zsh-5.9.tar.xz/download 
+ZSH_SRC := https://www.zsh.org/pub/zsh-5.9.3.tar.xz
 ZSH_DEPS := lib/ncurses lib/readline lib/gdbm lib/pcre
 
 $(eval $(call DOWNLOAD_SOURCE,cli/zsh,$(ZSH_SRC)))

@@ -10,7 +10,8 @@ export STRIP=""
     --enable-zprofile="$COSMOS"/etc/zprofile --enable-zlogin="$COSMOS"/etc/zlogin \
     --enable-zlogout="$COSMOS"/etc/zlogout \
     LDFLAGS="" \
-    CFLAGS="-Os -I$COSMOS/include/ncurses -I$COSMOS/include/gdbm"
+    CFLAGS="-Os -I$COSMOS/include/ncurses -I$COSMOS/include/gdbm" \
+    CPPFLAGS="-D_COSMO_SOURCE"
 
 make V=0 -s -j"$MAXPROC"
 make install V=0 -s -j"$MAXPROC"
