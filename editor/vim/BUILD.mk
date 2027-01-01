@@ -1,5 +1,5 @@
 
-VIM_SRC := https://github.com/vim/vim/archive/refs/tags/v9.0.1670.tar.gz 
+VIM_SRC := https://www.vim.org/downloads/vim-9.2.tar.bz2
 
 $(eval $(call DOWNLOAD_SOURCE,editor/vim,$(VIM_SRC)))
 $(eval $(call SPECIFY_DEPS,editor/vim,lib/ncurses lib/readline))
