@@ -1,15 +1,15 @@
---- cpython-3.12.3/Modules/getpath.py	2024-04-09 08:09:14.000000000 +0000
-+++ -	2024-05-25 16:27:50.490484215 +0000
-@@ -342,7 +342,7 @@
- 
- # Calling Py_SetPythonHome(), Py_SetPath() or
- # setting $PYTHONHOME will override venv detection.
--if not home and not py_setpath:
-+if False and not home and not py_setpath:
+--- Python-3.15.3/Modules/getpath.py
++++ Python-3.15.3/Modules/getpath.py
+@@ -375,7 +375,7 @@
+ # Calling Py_SetPath() will override venv detection.
+ # Calling Py_SetPythonHome() or setting $PYTHONHOME will override the 'home' key
+ # specified in pyvenv.cfg.
+-if not py_setpath:
++if False and not py_setpath:
      try:
          # prefix2 is just to avoid calculating dirname again later,
          # as the path in venv_prefix is the more common case.
-@@ -588,11 +588,11 @@
+@@ -646,11 +646,11 @@
      if PREFIX and not prefix:
          prefix = PREFIX
          if not any(isfile(joinpath(prefix, f)) for f in STDLIB_LANDMARKS):
@@ -23,7 +23,7 @@
  
  
      # Detect exec_prefix by searching from executable for the platstdlib_dir
-@@ -619,7 +619,7 @@
+@@ -684,7 +684,7 @@
                      # keep working.
                      platstdlib_dir = exec_prefix
              else:
@@ -32,8 +32,21 @@
  
  
      # Fallback: assume exec_prefix == prefix
---- cpython-3.12.3/Programs/python.c	2024-04-09 08:09:14.000000000 +0000
-+++ -	2024-09-15 20:18:21.340473986 +0000
+@@ -822,10 +822,10 @@
+     home_hint = f"The Python 'home' directory was set to {home!r}, is this correct?"
+     if (not stdlib_zip or not isfile(stdlib_zip)) and (not stdlib_dir or not isdir(stdlib_dir)):
+         hint = home_hint if home else f'sys.prefix is set to {prefix}, is this correct?'
+-        warn('WARN: Could not find the standard library directory! ' + hint)
++        pass # warn('WARN: Could not find the standard library directory! ' + hint)
+     elif not platstdlib_dir or not isdir(platstdlib_dir):
+         hint = home_hint if home else f'sys.exec_prefix is set to {exec_prefix}, is this correct?'
+-        warn('WARN: Could not find the platform standard library directory! ' + hint)
++        pass # warn('WARN: Could not find the platform standard library directory! ' + hint)
+ 
+ 
+ # ******************************************************************************
+--- Python-3.15.3/Programs/python.c
++++ Python-3.15.3/Programs/python.c
 @@ -1,6 +1,8 @@
  /* Minimal main program -- everything is loaded from the library */
  
@@ -51,9 +64,9 @@
      return Py_BytesMain(argc, argv);
  }
  #endif
---- cpython-3.12.3/Python/sysmodule.c	2024-04-09 08:09:14.000000000 +0000
-+++ sysmodule.c	2024-05-25 18:22:48.051367718 +0000
-@@ -3468,7 +3468,16 @@
+--- Python-3.15.3/Python/sysmodule.c
++++ Python-3.15.3/Python/sysmodule.c
+@@ -4187,7 +4187,16 @@
      }
  
      if (config->module_search_paths_set) {
@@ -70,79 +83,29 @@
      }
  
      COPY_WSTR("executable", config->executable);
---- cpython-3.12.3/Modules/Setup.stdlib.in	2024-04-09 08:09:14.000000000 +0000
-+++ ./Setup.stdlib.in	2024-05-25 20:24:30.533996941 +0000
-@@ -23,36 +23,36 @@
+--- Python-3.15.3/Modules/Setup.stdlib.in
++++ Python-3.15.3/Modules/Setup.stdlib.in
+@@ -41,7 +41,7 @@
+ @MODULE__PICKLE_TRUE@_pickle _pickle.c
+ @MODULE__QUEUE_TRUE@_queue _queuemodule.c
+ @MODULE__RANDOM_TRUE@_random _randommodule.c
+-@MODULE__REMOTE_DEBUGGING_TRUE@_remote_debugging _remote_debugging/module.c _remote_debugging/gc_stats.c _remote_debugging/object_reading.c _remote_debugging/code_objects.c _remote_debugging/frames.c _remote_debugging/frame_cache.c _remote_debugging/threads.c _remote_debugging/asyncio.c _remote_debugging/binary_io_writer.c _remote_debugging/binary_io_reader.c _remote_debugging/subprocess.c _remote_debugging/interpreters.c
++# _remote_debugging _remote_debugging/module.c _remote_debugging/gc_stats.c _remote_debugging/object_reading.c _remote_debugging/code_objects.c _remote_debugging/frames.c _remote_debugging/frame_cache.c _remote_debugging/threads.c _remote_debugging/asyncio.c _remote_debugging/binary_io_writer.c _remote_debugging/binary_io_reader.c _remote_debugging/subprocess.c _remote_debugging/interpreters.c
+ @MODULE__STRUCT_TRUE@_struct _struct.c
  
- # Build modules statically or as shared extensions
- # *shared* / *static*
--*@MODULE_BUILDTYPE@*
-+*static*
- 
- 
- ############################################################################
- # Modules that should always be present (POSIX and Windows):
--@MODULE_ARRAY_TRUE@array arraymodule.c
--@MODULE__ASYNCIO_TRUE@_asyncio _asynciomodule.c
--@MODULE__BISECT_TRUE@_bisect _bisectmodule.c
--@MODULE__CONTEXTVARS_TRUE@_contextvars _contextvarsmodule.c
--@MODULE__CSV_TRUE@_csv _csv.c
--@MODULE__HEAPQ_TRUE@_heapq _heapqmodule.c
--@MODULE__JSON_TRUE@_json _json.c
--@MODULE__LSPROF_TRUE@_lsprof _lsprof.c rotatingtree.c
--@MODULE__OPCODE_TRUE@_opcode _opcode.c
--@MODULE__PICKLE_TRUE@_pickle _pickle.c
--@MODULE__QUEUE_TRUE@_queue _queuemodule.c
--@MODULE__RANDOM_TRUE@_random _randommodule.c
--@MODULE__STRUCT_TRUE@_struct _struct.c
--@MODULE__XXSUBINTERPRETERS_TRUE@_xxsubinterpreters _xxsubinterpretersmodule.c
--@MODULE__XXINTERPCHANNELS_TRUE@_xxinterpchannels _xxinterpchannelsmodule.c
--@MODULE__ZONEINFO_TRUE@_zoneinfo _zoneinfo.c
-+array arraymodule.c
-+_asyncio _asynciomodule.c
-+_bisect _bisectmodule.c
-+_contextvars _contextvarsmodule.c
-+_csv _csv.c
-+_heapq _heapqmodule.c
-+_json _json.c
-+_lsprof _lsprof.c rotatingtree.c
-+_opcode _opcode.c
-+_pickle _pickle.c
-+_queue _queuemodule.c
-+_random _randommodule.c
-+_struct _struct.c
-+_xxsubinterpreters _xxsubinterpretersmodule.c
-+_xxinterpchannels _xxinterpchannelsmodule.c
-+_zoneinfo _zoneinfo.c
- 
- # needs libm
--@MODULE_AUDIOOP_TRUE@audioop audioop.c
--@MODULE_MATH_TRUE@math mathmodule.c
--@MODULE_CMATH_TRUE@cmath cmathmodule.c
--@MODULE__STATISTICS_TRUE@_statistics _statisticsmodule.c
-+audioop audioop.c
-+math mathmodule.c
-+cmath cmathmodule.c
-+_statistics _statisticsmodule.c
- 
- # needs libm and on some platforms librt
--@MODULE__DATETIME_TRUE@_datetime _datetimemodule.c
-+_datetime _datetimemodule.c
- 
- # _decimal uses libmpdec
- # either static libmpdec.a from Modules/_decimal/libmpdec or libmpdec.so
-@@ -61,26 +61,26 @@
- 
+ # build supports subinterpreters
+@@ -64,19 +64,19 @@
  # compression libs and binascii (optional CRC32 from zlib)
- # bindings need -lbz2, -lz, or -llzma, respectively
--@MODULE_BINASCII_TRUE@binascii binascii.c
+ # bindings need -lbz2, -llzma, -lzstd, or -lz, respectively
+ @MODULE_BINASCII_TRUE@binascii binascii.c
 -@MODULE__BZ2_TRUE@_bz2 _bz2module.c
 -@MODULE__LZMA_TRUE@_lzma _lzmamodule.c
+-@MODULE__ZSTD_TRUE@_zstd _zstd/_zstdmodule.c _zstd/zstddict.c _zstd/compressor.c _zstd/decompressor.c
 -@MODULE_ZLIB_TRUE@zlib zlibmodule.c
-+binascii binascii.c
-+_bz2 _bz2module.c
++_bz2 _bz2module.c -L$(COSMOS)/lib -lbz2
 +# _lzma _lzmamodule.c
-+zlib zlibmodule.c
++# _zstd _zstd/_zstdmodule.c _zstd/zstddict.c _zstd/compressor.c _zstd/decompressor.c
++zlib zlibmodule.c -L$(COSMOS)/lib -lz
  
  # dbm/gdbm
  # dbm needs either libndbm, libgdbm_compat, or libdb 5.x
@@ -150,27 +113,15 @@
 +# _dbm _dbmmodule.c
  # gdbm module needs -lgdbm
 -@MODULE__GDBM_TRUE@_gdbm _gdbmmodule.c
-+_gdbm _gdbmmodule.c
++_gdbm _gdbmmodule.c -L$(COSMOS)/lib -lgdbm
  
  # needs -lreadline or -ledit, sometimes termcap, termlib, or tinfo
 -@MODULE_READLINE_TRUE@readline readline.c
-+readline readline.c
- 
- # hashing builtins, can be disabled with --without-builtin-hashlib-hashes
--@MODULE__MD5_TRUE@_md5 md5module.c -I$(srcdir)/Modules/_hacl/include _hacl/Hacl_Hash_MD5.c -D_BSD_SOURCE -D_DEFAULT_SOURCE
--@MODULE__SHA1_TRUE@_sha1 sha1module.c -I$(srcdir)/Modules/_hacl/include _hacl/Hacl_Hash_SHA1.c -D_BSD_SOURCE -D_DEFAULT_SOURCE
--@MODULE__SHA2_TRUE@_sha2 sha2module.c -I$(srcdir)/Modules/_hacl/include Modules/_hacl/libHacl_Hash_SHA2.a
--@MODULE__SHA3_TRUE@_sha3 sha3module.c -I$(srcdir)/Modules/_hacl/include _hacl/Hacl_Hash_SHA3.c -D_BSD_SOURCE -D_DEFAULT_SOURCE
--@MODULE__BLAKE2_TRUE@_blake2 _blake2/blake2module.c _blake2/blake2b_impl.c _blake2/blake2s_impl.c
-+_md5 md5module.c -I$(srcdir)/Modules/_hacl/include _hacl/Hacl_Hash_MD5.c -D_BSD_SOURCE -D_DEFAULT_SOURCE
-+_sha1 sha1module.c -I$(srcdir)/Modules/_hacl/include _hacl/Hacl_Hash_SHA1.c -D_BSD_SOURCE -D_DEFAULT_SOURCE
-+_sha2 sha2module.c -I$(srcdir)/Modules/_hacl/include Modules/_hacl/libHacl_Hash_SHA2.a
-+_sha3 sha3module.c -I$(srcdir)/Modules/_hacl/include _hacl/Hacl_Hash_SHA3.c -D_BSD_SOURCE -D_DEFAULT_SOURCE
-+_blake2 _blake2/blake2module.c _blake2/blake2b_impl.c _blake2/blake2s_impl.c
++readline readline.c -L$(COSMOS)/lib -lreadline -ltinfo
  
  ############################################################################
- # XML and text
-@@ -88,46 +88,46 @@
+ # HACL*-based Cryptographic Primitives
+@@ -103,10 +103,10 @@
  # pyexpat module uses libexpat
  # either static libexpat.a from Modules/expat or libexpat.so with
  # ./configure --with-system-expat
@@ -181,64 +132,9 @@
 -@MODULE__ELEMENTTREE_TRUE@_elementtree _elementtree.c
 +_elementtree _elementtree.c -L$(COSMOS)/lib -lexpat
  
--@MODULE__CODECS_CN_TRUE@_codecs_cn cjkcodecs/_codecs_cn.c
--@MODULE__CODECS_HK_TRUE@_codecs_hk cjkcodecs/_codecs_hk.c
--@MODULE__CODECS_ISO2022_TRUE@_codecs_iso2022 cjkcodecs/_codecs_iso2022.c
--@MODULE__CODECS_JP_TRUE@_codecs_jp cjkcodecs/_codecs_jp.c
--@MODULE__CODECS_KR_TRUE@_codecs_kr cjkcodecs/_codecs_kr.c
--@MODULE__CODECS_TW_TRUE@_codecs_tw cjkcodecs/_codecs_tw.c
--@MODULE__MULTIBYTECODEC_TRUE@_multibytecodec cjkcodecs/multibytecodec.c
--@MODULE_UNICODEDATA_TRUE@unicodedata unicodedata.c
-+_codecs_cn cjkcodecs/_codecs_cn.c
-+_codecs_hk cjkcodecs/_codecs_hk.c
-+_codecs_iso2022 cjkcodecs/_codecs_iso2022.c
-+_codecs_jp cjkcodecs/_codecs_jp.c
-+_codecs_kr cjkcodecs/_codecs_kr.c
-+_codecs_tw cjkcodecs/_codecs_tw.c
-+_multibytecodec cjkcodecs/multibytecodec.c
-+unicodedata unicodedata.c
- 
- ############################################################################
- # Modules with some UNIX dependencies
- #
- 
- # needs -lcrypt on some systems
--@MODULE__CRYPT_TRUE@_crypt _cryptmodule.c
--@MODULE_FCNTL_TRUE@fcntl fcntlmodule.c
--@MODULE_GRP_TRUE@grp grpmodule.c
--@MODULE_MMAP_TRUE@mmap mmapmodule.c
-+_crypt _cryptmodule.c
-+fcntl fcntlmodule.c
-+grp grpmodule.c
-+mmap mmapmodule.c
- # FreeBSD: nis/yp APIs are in libc
- # Linux: glibc has deprecated SUN RPC, APIs are in libnsl and libtirpc (bpo-32521)
- @MODULE_NIS_TRUE@nis nismodule.c
- # needs sys/soundcard.h or linux/soundcard.h (Linux, FreeBSD)
- @MODULE_OSSAUDIODEV_TRUE@ossaudiodev ossaudiodev.c
--@MODULE__POSIXSUBPROCESS_TRUE@_posixsubprocess _posixsubprocess.c
--@MODULE_RESOURCE_TRUE@resource resource.c
-+_posixsubprocess _posixsubprocess.c
-+resource resource.c
- @MODULE_SELECT_TRUE@select selectmodule.c
--@MODULE__SOCKET_TRUE@_socket socketmodule.c
-+_socket socketmodule.c
- # AIX has shadow passwords, but does not provide getspent API
- @MODULE_SPWD_TRUE@spwd spwdmodule.c
--@MODULE_SYSLOG_TRUE@syslog syslogmodule.c
--@MODULE_TERMIOS_TRUE@termios termios.c
-+syslog syslogmodule.c
-+termios termios.c
- 
- # multiprocessing
--@MODULE__POSIXSHMEM_TRUE@_posixshmem _multiprocessing/posixshmem.c
--@MODULE__MULTIPROCESSING_TRUE@_multiprocessing _multiprocessing/multiprocessing.c _multiprocessing/semaphore.c
-+_posixshmem _multiprocessing/posixshmem.c
-+_multiprocessing _multiprocessing/multiprocessing.c _multiprocessing/semaphore.c
- 
- 
- ############################################################################
-@@ -135,30 +135,30 @@
+ @MODULE__CODECS_CN_TRUE@_codecs_cn cjkcodecs/_codecs_cn.c
+ @MODULE__CODECS_HK_TRUE@_codecs_hk cjkcodecs/_codecs_hk.c
+@@ -142,30 +142,30 @@
  #
  
  # needs -lffi and -ldl
@@ -247,13 +143,13 @@
  
  # needs -lncurses[w], sometimes -ltermcap/tinfo
 -@MODULE__CURSES_TRUE@_curses _cursesmodule.c
-+_curses _cursesmodule.c -lncursesw -ltinfow
++_curses _cursesmodule.c -L$(COSMOS)/lib -lncursesw -ltinfow
  # needs -lncurses[w] and -lpanel[w]
 -@MODULE__CURSES_PANEL_TRUE@_curses_panel _curses_panel.c
-+_curses_panel _curses_panel.c -lpanelw -lncursesw -ltinfow
++_curses_panel _curses_panel.c -L$(COSMOS)/lib -lpanelw -lncursesw -ltinfow
  
 -@MODULE__SQLITE3_TRUE@_sqlite3 _sqlite/blob.c _sqlite/connection.c _sqlite/cursor.c _sqlite/microprotocols.c _sqlite/module.c _sqlite/prepare_protocol.c _sqlite/row.c _sqlite/statement.c _sqlite/util.c
-+_sqlite3 _sqlite/blob.c _sqlite/connection.c _sqlite/cursor.c _sqlite/microprotocols.c _sqlite/module.c _sqlite/prepare_protocol.c _sqlite/row.c _sqlite/statement.c _sqlite/util.c
++_sqlite3 _sqlite/blob.c _sqlite/connection.c _sqlite/cursor.c _sqlite/microprotocols.c _sqlite/module.c _sqlite/prepare_protocol.c _sqlite/row.c _sqlite/statement.c _sqlite/util.c -L$(COSMOS)/lib -lsqlite3
  
  # needs -lssl and -lcrypt
 -@MODULE__SSL_TRUE@_ssl _ssl.c
@@ -264,7 +160,7 @@
  
  # Linux: -luuid, BSD/AIX: libc's uuid_create()
 -@MODULE__UUID_TRUE@_uuid _uuidmodule.c
-+_uuid _uuidmodule.c
++_uuid _uuidmodule.c -L$(COSMOS)/lib -luuid
  
 -@MODULE__TKINTER_TRUE@_tkinter _tkinter.c tkappinit.c
 +# @MODULE__TKINTER_TRUE@_tkinter _tkinter.c tkappinit.c
@@ -278,37 +174,23 @@
  
  
  ############################################################################
-@@ -172,12 +172,12 @@
- @MODULE__TESTCLINIC_TRUE@_testclinic _testclinic.c
+@@ -196,4 +196,4 @@
+ # for performance
+ *static*
  
- # Some testing modules MUST be built as shared libraries.
--*shared*
--@MODULE__TESTIMPORTMULTIPLE_TRUE@_testimportmultiple _testimportmultiple.c
--@MODULE__TESTMULTIPHASE_TRUE@_testmultiphase _testmultiphase.c
--@MODULE__TESTMULTIPHASE_TRUE@_testsinglephase _testsinglephase.c
--@MODULE__CTYPES_TEST_TRUE@_ctypes_test _ctypes/_ctypes_test.c
-+# *shared*
-+# @MODULE__TESTIMPORTMULTIPLE_TRUE@_testimportmultiple _testimportmultiple.c
-+# @MODULE__TESTMULTIPHASE_TRUE@_testmultiphase _testmultiphase.c
-+# @MODULE__TESTMULTIPHASE_TRUE@_testsinglephase _testsinglephase.c
-+# @MODULE__CTYPES_TEST_TRUE@_ctypes_test _ctypes/_ctypes_test.c
+-@MODULE__ASYNCIO_TRUE@_asyncio _asynciomodule.c
++_asyncio _asynciomodule.c
+--- Python-3.15.3/Modules/socketmodule.c
++++ Python-3.15.3/Modules/socketmodule.c
+@@ -106,6 +106,7 @@
+ #endif
  
- # Limited API template modules; must be built as shared modules.
--@MODULE_XXLIMITED_TRUE@xxlimited xxlimited.c
--@MODULE_XXLIMITED_35_TRUE@xxlimited_35 xxlimited_35.c
-+# @MODULE_XXLIMITED_TRUE@xxlimited xxlimited.c
-+# @MODULE_XXLIMITED_35_TRUE@xxlimited_35 xxlimited_35.c
---- cpython-3.12.3/Modules/socketmodule.c	2024-04-09 08:09:14.000000000 +0000
-+++ -	2025-10-26 02:41:54.857764777 +0000
-@@ -110,6 +110,7 @@
+ #include "Python.h"
++#include <cosmo.h>
+ #include "pycore_capsule.h"       // _PyCapsule_SetTraverse()
  #include "pycore_fileutils.h"     // _Py_set_inheritable()
  #include "pycore_moduleobject.h"  // _PyModule_GetState
- #include "structmember.h"         // PyMemberDef
-+#include <cosmo.h>
- 
- #ifdef _Py_MEMORY_SANITIZER
- # include <sanitizer/msan_interface.h>
-@@ -5443,7 +5444,7 @@
+@@ -5743,7 +5744,7 @@
                  if (family == -1 || CHECK_ERRNO(ENOTSOCK)) {
  #else
                  /* getsockname() is not supported for SOL_ALG on Linux. */
@@ -317,3 +199,23 @@
  #endif
                      set_error();
                      return -1;
+--- Python-3.15.3/Modules/zlibmodule.c
++++ Python-3.15.3/Modules/zlibmodule.c
+@@ -1955,7 +1955,7 @@
+                           unsigned int adler2, PyObject *len2)
+ /*[clinic end generated code: output=61842cefb16afb1b input=51bb045c95130c6f]*/
+ {
+-#if defined(Z_WANT64)
++#if defined(Z_WANT64) || defined(__COSMOPOLITAN__)
+     z_off64_t len = convert_to_z_off_t(len2);
+ #else
+     z_off_t len = convert_to_z_off_t(len2);
+@@ -2043,7 +2043,7 @@
+                         unsigned int crc2, PyObject *len2)
+ /*[clinic end generated code: output=c4def907c602e6eb input=9c8a065d9040dc66]*/
+ {
+-#if defined(Z_WANT64)
++#if defined(Z_WANT64) || defined(__COSMOPOLITAN__)
+     z_off64_t len = convert_to_z_off_t(len2);
+ #else
+     z_off_t len = convert_to_z_off_t(len2);

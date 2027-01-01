@@ -1,9 +1,9 @@
 #!/bin/sh
 set -e
 
-$BASELOC/o/lang/python/cpython*/configure --disable-shared --disable-loadable-sqlite-extensions\
+MODULE_BUILDTYPE=static "$BASELOC"/o/lang/python/Python-*/configure --disable-shared --disable-loadable-sqlite-extensions\
     --with-lto=no --without-system-expat --without-system-ffi\
-    --with-pymalloc --with-openssl="$COSMOS"/ssl\
+    --with-pymalloc --with-openssl="$COSMOS"\
     --disable-test-modules\
     --with-tzpath=/zip/usr/share/zoneinfo\
     --sysconfdir="$COSMOS/share" --datarootdir="$COSMOS/share"\

@@ -1,5 +1,5 @@
 
-PYTHON_SRC := https://github.com/python/cpython/archive/refs/tags/v3.12.3.tar.gz
+PYTHON_SRC := https://www.python.org/ftp/python/3.15.3/Python-3.15.3.tar.xz
 
 PYTHON_DEPS := lib/ncurses lib/readline lib/gdbm \
 	lib/openssl lib/libexpat lib/libuuid \

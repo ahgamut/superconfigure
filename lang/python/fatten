@@ -18,14 +18,14 @@ apelinkold () {
 
 ###
 # make a temporary Python APE to run compileall
-apelinkold "$RESULTS"/python-tmp.com "$COSMOS_X86_64"/bin/python3.12 "$COSMOS_AARCH64"/bin/python3.12
+apelinkold "$RESULTS"/python-tmp.com "$COSMOS_X86_64"/bin/python3.15 "$COSMOS_AARCH64"/bin/python3.15
 
 cd "$RESULTS"
 mkdir -p py-tmp && cd py-tmp
 
-cp -r "$COSMOS_X86_64"/lib/python3.12 ./Lib
-cp "$COSMOS_X86_64"/lib/python3.12/_sysconfigdata* ./Lib/
-cp "$COSMOS_AARCH64"/lib/python3.12/_sysconfigdata* ./Lib/
+cp -r "$COSMOS_X86_64"/lib/python3.15 ./Lib
+cp "$COSMOS_X86_64"/lib/python3.15/_sysconfigdata* ./Lib/
+cp "$COSMOS_AARCH64"/lib/python3.15/_sysconfigdata* ./Lib/
 cp "$BASELOC"/lang/python/sitecustomize.py ./Lib/
 
 # the config-x86_64 directory contains libpython.a, we don't need it
@@ -33,8 +33,8 @@ rm -rf Lib/config-*/
 
 "$RESULTS"/python-tmp.com -m compileall -fqb ./Lib
 rm -f "$RESULTS"/python-tmp.com
-rm -f "$RESULTS"/python3.12.x86_64
-rm -f "$RESULTS"/python3.12.aarch64
+rm -f "$RESULTS"/python3.15.x86_64
+rm -f "$RESULTS"/python3.15.aarch64
 
 ###
 # now make the actual python APE
@@ -58,7 +58,7 @@ apelinkpls () {
         "$TARG_FOLD/$OLDNAME_X86_64.x86_64"\
         "$TARG_FOLD/$OLDNAME_AARCH64.aarch64"
 }
-apelinkpls "$RESULTS"/bin/python.com "$COSMOS_X86_64"/bin/python3.12 "$COSMOS_AARCH64"/bin/python3.12
+apelinkpls "$RESULTS"/bin/python.com "$COSMOS_X86_64"/bin/python3.15 "$COSMOS_AARCH64"/bin/python3.15
 
 cd "$COSMOS_X86_64"
 zip -qr "$RESULTS"/bin/python.com share/terminfo share/ssl
