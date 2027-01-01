@@ -1,4 +1,4 @@
-TESSERACT_SRC := https://github.com/tesseract-ocr/tesseract/archive/refs/tags/5.5.0.tar.gz
+TESSERACT_SRC := https://github.com/tesseract-ocr/tesseract/archive/refs/tags/5.5.6.tar.gz
 TESSERACT_DEPS := lib/libpng lib/giflib lib/libjpeg\
 	lib/libtiff cosmo-repo/base\
 	lib/leptonica
