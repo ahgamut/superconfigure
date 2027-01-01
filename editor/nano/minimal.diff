@@ -1,5 +1,5 @@
---- nano-8.4/src/nano.c	2025-03-21 07:50:25.000000000 +0000
-+++ -	2025-05-27 20:00:46.678434401 +0000
+--- nano-9.4/src/nano.c
++++ -
 @@ -42,6 +42,10 @@
  #include <sys/vt.h>
  #endif
@@ -11,30 +11,26 @@
  #ifdef ENABLE_MULTIBUFFER
  #define read_them_all  TRUE
  #else
-@@ -2150,9 +2154,14 @@
- 		}
- 	}
+@@ -2153,9 +2157,15 @@
+ 	if (!isatty(STDOUT_FILENO))
+ 		die(_("Standard output is not a terminal\n"));
  
--	/* Curses needs TERM; if it is unset, try falling back to a VT220. */
--	if (getenv("TERM") == NULL)
--		putenv("TERM=vt220");
-+	/* Curses needs TERM; if it is unset, try falling back to a VT100. */
 +#ifdef __COSMOPOLITAN__
-+	if (getenv("TERM") == NULL) {
-+#else
-+	if (getenv("TERM") == NULL) {
-+#endif
++	/* Curses needs TERM; if it is unset, try falling back to a VT100. */
++	if (getenv("TERM") == NULL)
 +		putenv("TERM=vt100");
-+    }
++#else
+ 	/* Curses needs TERM; if it is unset, try falling back to a VT220. */
+ 	if (getenv("TERM") == NULL)
+ 		putenv("TERM=vt220");
++#endif
  
  	/* Enter into curses mode.  Abort if this fails. */
  	if (initscr() == NULL)
---- nano-8.4/src/nano.c	2025-05-31 04:32:44.880314981 +0000
-+++ -	2025-05-31 04:34:37.291807046 +0000
-@@ -2446,6 +2446,7 @@
+@@ -2439,6 +2449,7 @@
  
  #ifdef ENABLE_MOUSE
  	/* Initialize mouse support. */
-+   SET(USE_MOUSE);
++	SET(USE_MOUSE);
  	mouse_init();
  #endif
