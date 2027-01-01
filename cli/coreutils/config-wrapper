@@ -5,4 +5,6 @@ set -e
     --disable-nls --disable-dependency-tracking\
     --disable-silent-rules --disable-xattr\
     --disable-rpath --disable-acl --disable-assert\
+    --with-selinux --enable-install-program=kill,uptime\
+    CPPFLAGS="-D_COSMO_SOURCE -I$COSMOS/include"\
     CFLAGS="-Os -I$COSMOS/include/ncurses -Wno-implicit-function-declaration"

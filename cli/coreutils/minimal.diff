@@ -1,7 +1,6 @@
-diff -r --unified coreutils-9.4a/lib/canonicalize.c coreutils-9.4/lib/canonicalize.c
---- coreutils-9.4a/lib/canonicalize.c	2023-05-19 17:22:04.000000000 +0000
-+++ coreutils-9.4/lib/canonicalize.c	2023-12-04 23:58:08.089872118 +0000
-@@ -216,7 +216,6 @@
+--- coreutils-9.13/lib/canonicalize.c
++++ coreutils-9.13/lib/canonicalize.c
+@@ -209,7 +209,6 @@
              case ERANGE:
                if (scratch_buffer_grow (&bufs->rname))
                  break;
@@ -9,9 +8,8 @@ diff -r --unified coreutils-9.4a/lib/canonicalize.c coreutils-9.4/lib/canonicali
              case ENOMEM:
                xalloc_die ();
  
-diff -r --unified coreutils-9.4a/lib/fadvise.h coreutils-9.4/lib/fadvise.h
---- coreutils-9.4a/lib/fadvise.h	2023-03-13 13:28:47.000000000 +0000
-+++ coreutils-9.4/lib/fadvise.h	2023-12-04 23:58:08.085871678 +0000
+--- coreutils-9.13/lib/fadvise.h
++++ coreutils-9.13/lib/fadvise.h
 @@ -41,14 +41,13 @@
     value is needed, but it must be guarded by appropriate #ifdefs.  */
  
@@ -34,10 +32,31 @@ diff -r --unified coreutils-9.4a/lib/fadvise.h coreutils-9.4/lib/fadvise.h
  #else
  typedef enum {
    FADVISE_NORMAL,
-diff -r --unified coreutils-9.4a/src/dd.c coreutils-9.4/src/dd.c
---- coreutils-9.4a/src/dd.c	2023-08-29 11:39:27.000000000 +0000
-+++ coreutils-9.4/src/dd.c	2023-12-04 23:58:08.085871678 +0000
-@@ -289,57 +289,56 @@
+--- coreutils-9.13/lib/getlocalename_l-unsafe.c
++++ coreutils-9.13/lib/getlocalename_l-unsafe.c
+@@ -41,7 +41,7 @@
+ #endif
+ #include "setlocale_null.h"
+ 
+-#if (__GLIBC__ >= 2 && !defined __UCLIBC__) || (defined __linux__ && HAVE_LANGINFO_H) || defined __CYGWIN__
++#if (__GLIBC__ >= 2 && !defined __UCLIBC__) || (defined __linux__ && HAVE_LANGINFO_H) || defined __CYGWIN__ || defined __COSMOPOLITAN__
+ # include <langinfo.h>
+ #endif
+ #if defined __sun
+@@ -665,6 +665,10 @@
+       };
+       const char *name = ((struct __locale_t *) locale)->mb_cur_max == 4 ? "C.UTF-8" : "C";
+       return (struct string_with_storage) { name, STORAGE_INDEFINITE };
++#elif defined __COSMOPOLITAN__
++      /* Cosmopolitan supports the musl query without NL_LOCALE_NAME.  */
++      const char *name = nl_langinfo_l (_NL_LOCALE_NAME (category), locale);
++      return (struct string_with_storage) { name, STORAGE_OBJECT };
+ #else
+  #error "Please port gnulib getlocalename_l-unsafe.c to your platform! Report this to bug-gnulib."
+ #endif
+--- coreutils-9.13/src/dd.c
++++ coreutils-9.13/src/dd.c
+@@ -272,58 +272,57 @@
  };
  
  #define FFS_MASK(x) ((x) ^ ((x) & ((x) - 1)))
@@ -52,6 +71,7 @@ diff -r --unified coreutils-9.4a/src/dd.c coreutils-9.4/src/dd.c
 -          | O_DIRECT
 -          | O_DIRECTORY
 -          | O_DSYNC
+-          | O_EXCL
 -          | O_NOATIME
 -          | O_NOCTTY
 -          | O_NOFOLLOW
@@ -67,6 +87,7 @@ diff -r --unified coreutils-9.4a/src/dd.c coreutils-9.4/src/dd.c
 +          | O_DIRECT\
 +          | O_DIRECTORY\
 +          | O_DSYNC\
++          | O_EXCL\
 +          | O_NOATIME\
 +          | O_NOCTTY\
 +          | O_NOFOLLOW\
