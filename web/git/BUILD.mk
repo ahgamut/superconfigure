@@ -1,5 +1,5 @@
 
-GIT_SRC := https://github.com/git/git/archive/refs/tags/v2.42.0.tar.gz 
+GIT_SRC := https://www.kernel.org/pub/software/scm/git/git-2.98.0.tar.gz
 GIT_DEPS := lib/openssl \
 			web/curl lib/libexpat \
 			lib/certs \

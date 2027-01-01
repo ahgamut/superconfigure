@@ -23,5 +23,7 @@ cp -r "$BASELOC"/o/web/git/git*/* .
     --with-sane-tool-path=""\
    CFLAGS="-Os" LDFLAGS="-L$COSMOS/lib" 
 
-make -j"$MAXPROC"
-make install -j"$MAXPROC"
+make -j"$MAXPROC" NO_RUST=1 NO_PRECOMPILED_HEADER=1 \
+    FSMONITOR_DAEMON_BACKEND= FSMONITOR_OS_SETTINGS=
+make install -j"$MAXPROC" NO_RUST=1 NO_PRECOMPILED_HEADER=1 \
+    FSMONITOR_DAEMON_BACKEND= FSMONITOR_OS_SETTINGS=

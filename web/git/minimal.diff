@@ -1,6 +1,6 @@
-diff -r --unified git-2.42.0a/Makefile git-2.42.0/Makefile
---- git-2.42.0a/Makefile	2023-08-21 16:34:58.000000000 +0000
-+++ git-2.42.0/Makefile	2023-12-05 00:01:04.889315947 +0000
+diff -r --unified git-2.98.0a/Makefile git-2.98.0/Makefile
+--- git-2.98.0a/Makefile
++++ git-2.98.0/Makefile
 @@ -20,6 +20,7 @@
  #
  # Define SHELL_PATH to a POSIX shell if your /bin/sh is broken.
@@ -9,7 +9,7 @@ diff -r --unified git-2.42.0a/Makefile git-2.42.0/Makefile
  # Define SANE_TOOL_PATH to a colon-separated list of paths to prepend
  # to PATH if your tools in /usr/bin are broken.
  #
-@@ -216,6 +217,7 @@
+@@ -218,6 +219,7 @@
  # Define PERL_PATH to the path of your Perl binary (usually /usr/bin/perl).
  #
  # Define NO_PERL if you do not want Perl scripts or libraries at all.
@@ -17,7 +17,7 @@ diff -r --unified git-2.42.0a/Makefile git-2.42.0/Makefile
  #
  # Define NO_PERL_CPAN_FALLBACKS if you do not want to install bundled
  # copies of CPAN modules that serve as a fallback in case the modules
-@@ -232,7 +234,7 @@
+@@ -234,7 +236,7 @@
  # but /usr/bin/python2.7 or /usr/bin/python3 on some platforms).
  #
  # Define NO_PYTHON if you do not want Python scripts or libraries at all.
@@ -26,7 +26,7 @@ diff -r --unified git-2.42.0a/Makefile git-2.42.0/Makefile
  # Define NO_TCLTK if you do not want Tcl/Tk GUI.
  #
  # The TCL_PATH variable governs the location of the Tcl interpreter
-@@ -302,6 +304,7 @@
+@@ -300,6 +302,7 @@
  # you want to use something different.  The value will be interpreted by the
  # shell at runtime when it is used.
  #
@@ -34,7 +34,7 @@ diff -r --unified git-2.42.0a/Makefile git-2.42.0/Makefile
  # Define DEFAULT_EDITOR to a sensible editor command (defaults to "vi") if you
  # want to use something different.  The value will be interpreted by the shell
  # if necessary when it is used.  Examples:
-@@ -310,6 +313,7 @@
+@@ -308,6 +311,7 @@
  #   DEFAULT_EDITOR='$GIT_FALLBACK_EDITOR',
  #   DEFAULT_EDITOR='"C:\Program Files\Vim\gvim.exe" --nofork'
  #
@@ -42,10 +42,21 @@ diff -r --unified git-2.42.0a/Makefile git-2.42.0/Makefile
  # Define COMPUTE_HEADER_DEPENDENCIES to "yes" if you want dependencies on
  # header files to be automatically computed, to avoid rebuilding objects when
  # an unrelated header file changes.  Define it to "no" to use the hard-coded
-diff -r --unified git-2.42.0a/exec-cmd.c git-2.42.0/exec-cmd.c
---- git-2.42.0a/exec-cmd.c	2023-08-21 16:34:58.000000000 +0000
-+++ git-2.42.0/exec-cmd.c	2023-12-05 00:01:04.889315947 +0000
-@@ -25,6 +25,7 @@
+diff -r --unified git-2.98.0a/exec-cmd.c git-2.98.0/exec-cmd.c
+--- git-2.98.0a/exec-cmd.c
++++ git-2.98.0/exec-cmd.c
+@@ -9,6 +9,10 @@
+ #include "trace.h"
+ #include "trace2.h"
+ 
++#ifdef __COSMOPOLITAN__
++#include "libc/cosmo.h"
++#endif
++
+ #if defined(RUNTIME_PREFIX)
+ 
+ #if defined(HAVE_NS_GET_EXECUTABLE_PATH)
+@@ -24,6 +28,7 @@
  #endif /* RUNTIME_PREFIX */
  
  #define MAX_ARGS 32
@@ -53,12 +64,71 @@ diff -r --unified git-2.42.0a/exec-cmd.c git-2.42.0/exec-cmd.c
  
  static const char *system_prefix(void);
  
-diff -r --unified git-2.42.0a/preload-index.c git-2.42.0/preload-index.c
---- git-2.42.0a/preload-index.c	2023-08-21 16:34:58.000000000 +0000
-+++ git-2.42.0/preload-index.c	2023-12-05 00:01:04.893316387 +0000
-@@ -16,6 +16,9 @@
- #include "symlinks.h"
+@@ -298,6 +303,42 @@
+ 	return strbuf_detach(&d, NULL);
+ }
+ 
++#ifdef __COSMOPOLITAN__
++static char *cosmopolitan_exec_path(void)
++{
++	char *executable = GetProgramExecutableName();
++	char *dir, *prefix;
++	const char *slash;
++	const char *exec_path = "libexec/git-core";
++	struct strbuf path = STRBUF_INIT;
++
++	if (!executable || !*executable)
++		return NULL;
++	slash = find_last_dir_sep(executable);
++	if (!slash)
++		return NULL;
++
++	dir = xstrndup(executable, slash - executable);
++	prefix = strip_path_suffix(dir, "bin");
++	if (prefix) {
++		strbuf_addf(&path, "%s/%s", prefix, exec_path);
++		free(prefix);
++	} else if (ends_with_path_components(dir, exec_path)) {
++		strbuf_addstr(&path, dir);
++	} else {
++		free(dir);
++		return NULL;
++	}
++	free(dir);
++
++	if (strbuf_normalize_path(&path)) {
++		strbuf_release(&path);
++		return NULL;
++	}
++	return strbuf_detach(&path, NULL);
++}
++#endif
++
+ static const char *exec_path_value;
+ 
+ void git_set_exec_path(const char *exec_path)
+@@ -316,8 +357,13 @@
+ 		const char *env = getenv(EXEC_PATH_ENVIRONMENT);
+ 		if (env && *env)
+ 			exec_path_value = xstrdup(env);
+-		else
+-			exec_path_value = system_path(GIT_EXEC_PATH);
++		else {
++#ifdef __COSMOPOLITAN__
++			exec_path_value = cosmopolitan_exec_path();
++			if (!exec_path_value)
++#endif
++				exec_path_value = system_path(GIT_EXEC_PATH);
++		}
+ 	}
+ 	return exec_path_value;
+ }
+diff -r --unified git-2.98.0a/preload-index.c git-2.98.0/preload-index.c
+--- git-2.98.0a/preload-index.c
++++ git-2.98.0/preload-index.c
+@@ -20,6 +20,9 @@
  #include "trace2.h"
+ #include "config.h"
  
 +#define _COSMO_SOURCE
 +#include <stdbool.h>
@@ -66,19 +136,19 @@ diff -r --unified git-2.42.0a/preload-index.c git-2.42.0/preload-index.c
  /*
   * Mostly randomly chosen maximum thread counts: we
   * cap the parallelism to 20 threads, and we want
-@@ -108,7 +111,7 @@
- 	struct progress_data pd;
- 	int t2_sum_lstat = 0;
+@@ -115,7 +118,7 @@
+ 
+ 	repo_config_get_bool(index->repo, "core.preloadindex", &core_preload_index);
  
 -	if (!HAVE_THREADS || !core_preload_index)
 +	if (IsWindows() || !HAVE_THREADS || !core_preload_index)
  		return;
  
  	threads = index->cache_nr / THREAD_COST;
-diff -r --unified git-2.42.0a/ref-filter.c git-2.42.0/ref-filter.c
---- git-2.42.0a/ref-filter.c	2023-08-21 16:34:58.000000000 +0000
-+++ git-2.42.0/ref-filter.c	2023-12-05 00:01:04.889315947 +0000
-@@ -2948,7 +2948,7 @@
+diff -r --unified git-2.98.0a/ref-filter.c git-2.98.0/ref-filter.c
+--- git-2.98.0a/ref-filter.c
++++ git-2.98.0/ref-filter.c
+@@ -3525,7 +3525,7 @@
  	return 0;
  }
  
@@ -87,7 +157,7 @@ diff -r --unified git-2.42.0a/ref-filter.c git-2.42.0/ref-filter.c
  {
  	const char *s1 = vs1, *s2 = vs2;
  	const char *end = s1 + n;
-@@ -2999,7 +2999,7 @@
+@@ -3570,7 +3570,7 @@
  					strlen(vb->s) : vb->s_size;
  			int (*cmp_fn)(const void *, const void *, size_t);
  			cmp_fn = s->sort_flags & REF_SORTING_ICASE
@@ -96,9 +166,9 @@ diff -r --unified git-2.42.0a/ref-filter.c git-2.42.0/ref-filter.c
  
  			cmp = cmp_fn(va->s, vb->s, b_size > a_size ?
  				     a_size : b_size);
-diff -r --unified git-2.42.0a/run-command.c git-2.42.0/run-command.c
---- git-2.42.0a/run-command.c	2023-08-21 16:34:58.000000000 +0000
-+++ git-2.42.0/run-command.c	2023-12-05 00:01:04.893316387 +0000
+diff -r --unified git-2.98.0a/run-command.c git-2.98.0/run-command.c
+--- git-2.98.0a/run-command.c
++++ git-2.98.0/run-command.c
 @@ -171,6 +171,19 @@
  }
  
@@ -177,10 +247,10 @@ diff -r --unified git-2.42.0a/run-command.c git-2.42.0/run-command.c
  
  	while (1) {
  		const char *end = strchrnul(p, ':');
-diff -r --unified git-2.42.0a/wrapper.c git-2.42.0/wrapper.c
---- git-2.42.0a/wrapper.c	2023-08-21 16:34:58.000000000 +0000
-+++ git-2.42.0/wrapper.c	2023-12-05 00:01:04.889315947 +0000
-@@ -10,6 +10,10 @@
+diff -r --unified git-2.98.0a/wrapper.c git-2.98.0/wrapper.c
+--- git-2.98.0a/wrapper.c
++++ git-2.98.0/wrapper.c
+@@ -11,6 +11,10 @@
  #include "strbuf.h"
  #include "trace2.h"
  
@@ -191,18 +261,18 @@ diff -r --unified git-2.42.0a/wrapper.c git-2.42.0/wrapper.c
  #ifdef HAVE_RTLGENRANDOM
  /* This is required to get access to RtlGenRandom. */
  #define SystemFunction036 NTAPI SystemFunction036
-@@ -756,11 +760,12 @@
+diff -r --unified git-2.98.0a/compat/zlib-compat.h git-2.98.0/compat/zlib-compat.h
+--- git-2.98.0a/compat/zlib-compat.h
++++ git-2.98.0/compat/zlib-compat.h
+@@ -28,6 +28,11 @@
+ #else
+ # include <zlib.h>
  
- int csprng_bytes(void *buf, size_t len)
- {
--#if defined(HAVE_ARC4RANDOM) || defined(HAVE_ARC4RANDOM_LIBBSD)
-+#if 0 && defined(HAVE_ARC4RANDOM) || defined(HAVE_ARC4RANDOM_LIBBSD)
- 	/* This function never returns an error. */
- 	arc4random_buf(buf, len);
- 	return 0;
--#elif defined(HAVE_GETRANDOM)
-+#elif 1 || defined(HAVE_GETRANDOM)
-+#pragma message("using getrandom function")
- 	ssize_t res;
- 	char *p = buf;
- 	while (len) {
++# ifdef Z_COSMO_PREFIX_SET
++#  undef crc32
++#  define crc32(crc, buf, len) _Cz_crc32((crc), (buf), (len))
++# endif
++
+ # if defined(NO_DEFLATE_BOUND) || ZLIB_VERNUM < 0x1200
+ #  define deflateBound(c,s)  ((s) + (((s) + 7) >> 3) + (((s) + 63) >> 6) + 11)
+ # endif
