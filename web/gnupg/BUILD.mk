@@ -1,5 +1,5 @@
 
-GNUPG_SRC := https://gnupg.org/ftp/gcrypt/gnupg/gnupg-2.4.6.tar.bz2
+GNUPG_SRC := https://gnupg.org/ftp/gcrypt/gnupg/gnupg-2.5.25.tar.bz2
 
 GNUPG_DEPS := lib/pinentry lib/npth lib/libgpg-error lib/libgcrypt lib/libksba \
 	lib/readline lib/ncurses cosmo-repo/base lib/gnutls
