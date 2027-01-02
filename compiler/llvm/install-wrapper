@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+
+BUILD_DIR="$BASELOC/o/compiler/llvm/build/$ARCH"
+cd "$BUILD_DIR"
+ninja install
+cp bin/clang-23 bin/clang-format bin/lli bin/llc "$COSMOS/bin"
+ninja clean
+cd "$BASELOC"
