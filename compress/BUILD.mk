@@ -12,6 +12,7 @@ include compress/tar/BUILD.mk
 
 compress: \
 	o/cosmo-repo/compress/built.fat\
+	o/compress/7z/built.fat\
 	o/compress/bzip3/built.fat\
 	o/compress/brotli/built.fat\
 	o/compress/gzip/built.fat\
