@@ -7,9 +7,8 @@ alias strip="$STRIP"
 alias ar="$AR"
 
 export GOBJECT_LIBS=""
-cp -r "$BASELOC"/o/editor/emacs/emacs*/* ./
+cp -a "$BASELOC"/o/editor/emacs/emacs-31.1/. ./
 
-autoreconf -fi
 ./configure --with-gnutls=ifavailable\
     --host="$ARCH"-linux-gnu --with-threads\
     --without-dbus --without-selinux\

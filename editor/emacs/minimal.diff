@@ -1,130 +1,216 @@
---- emacs-29.3/src/lisp.h	2024-01-06 12:56:31.000000000 +0000
-+++ -	2024-04-14 03:17:19.590752737 +0000
-@@ -4019,11 +4019,13 @@
- extern bool sweep_weak_table (struct Lisp_Hash_Table *, bool);
- extern void hexbuf_digest (char *, void const *, int);
- extern char *extract_data_from_object (Lisp_Object, ptrdiff_t *, ptrdiff_t *);
-+#define hash_string hash_string_clash_gnutls
- EMACS_UINT hash_string (char const *, ptrdiff_t);
- EMACS_UINT sxhash (Lisp_Object);
- Lisp_Object hashfn_user_defined (Lisp_Object, struct Lisp_Hash_Table *);
- Lisp_Object make_hash_table (struct hash_table_test, EMACS_INT, float, float,
-                              Lisp_Object, bool);
-+#define hash_lookup hash_lookup_clash_gnutls
- ptrdiff_t hash_lookup (struct Lisp_Hash_Table *, Lisp_Object, Lisp_Object *);
- ptrdiff_t hash_put (struct Lisp_Hash_Table *, Lisp_Object, Lisp_Object,
- 		    Lisp_Object);
-
---- emacs-29.3/src/filelock.c	2024-01-06 12:56:31.000000000 +0000
-+++ -	2024-04-14 03:25:59.736648094 +0000
-@@ -298,7 +298,7 @@
-    There is no way to tell whether a symlink call fails due to
-    permissions issues or because links are not supported, but luckily
-    the lock file code should work either way.  */
--enum { LINKS_MIGHT_NOT_WORK = EPERM };
-+#define LINKS_MIGHT_NOT_WORK EPERM
+--- emacs-31.1/src/dired.c
++++ emacs-31.1/src/dired.c
+@@ -914,7 +914,7 @@
+   memcpy (subdir_name, dp->d_name, len);
+   strcpy (subdir_name + len, "/");
  
- /* Rename OLD to NEW.  If FORCE, replace any existing NEW.
-    It is OK if there are temporarily two hard links to OLD.
-@@ -498,17 +498,14 @@
+-  bool dirp = sys_faccessat (fd, subdir_name,
++  bool dirp = emacs_sys_faccessat (fd, subdir_name,
+ 			     F_OK, AT_EACCESS) == 0;
+   SAFE_FREE ();
+   return dirp;
+@@ -1047,7 +1047,7 @@
+   else
+     {
+       record_unwind_protect_int (close_file_unwind, namefd);
+-      if (sys_fstat (namefd, &s) != 0)
++      if (emacs_sys_fstat (namefd, &s) != 0)
+ 	{
+ 	  err = errno;
+ 	  /* The Linux kernel before version 3.6 does not support
+--- emacs-31.1/src/emacs.c
++++ emacs-31.1/src/emacs.c
+@@ -1214,7 +1214,7 @@
+       goto out;
+     }
+   struct stat stat;
+-  if (sys_fstat (fd, &stat) != 0)
++  if (emacs_sys_fstat (fd, &stat) != 0)
+     {
+       emacs_perror ("fstat");
+       goto out;
+--- emacs-31.1/src/fileio.c
++++ emacs-31.1/src/fileio.c
+@@ -126,7 +126,7 @@
+ #define emacs_fd_close		emacs_close
+ #define emacs_fd_read		emacs_read_quit
+ #define emacs_fd_lseek		lseek
+-#define emacs_fd_fstat		sys_fstat
++#define emacs_fd_fstat		emacs_sys_fstat
+ #define emacs_fd_valid_p(fd)	((fd) >= 0)
  
- /* True if errno values are negative.  Although the C standard
-    requires them to be positive, they are negative in Haiku.  */
--enum { NEGATIVE_ERRNO = EDOM < 0 };
-+#define NEGATIVE_ERRNO (EDOM < 0)
- 
- /* Nonzero values that are not errno values.  */
--enum
--  {
-     /* Another process on this machine owns it.  */
--    ANOTHER_OWNS_IT = NEGATIVE_ERRNO ? 1 : -1,
-+#define ANOTHER_OWNS_IT (NEGATIVE_ERRNO ? 1 : -1)
- 
-     /* This Emacs process owns it.  */
--    I_OWN_IT = 2 * ANOTHER_OWNS_IT
--  };
-+#define I_OWN_IT (2 * ANOTHER_OWNS_IT)
- 
- /* Return 0 if nobody owns the lock file LFNAME or the lock is obsolete,
-    ANOTHER_OWNS_IT if another process owns it
---- emacs-29.3/Makefile.in	2024-01-06 12:56:29.000000000 +0000
-+++ -	2024-04-14 03:58:37.699537680 +0000
-@@ -416,6 +416,9 @@
- 	@exit ${exit-status}
- 
- sanity-check:
-+	@exit 0;
-+
-+sanity-check-actual-erroring:
- 	@[ -f .no-advice-on-failure ] && exit 0; true
- 	@v=$$(src/emacs${EXEEXT} --batch --eval \
- 	  '(progn (defun f (n) (if (= 0 n) 1 (* n (f (- n 1))))) (princ (f 10)))' \
---- emacs-29.3/Makefile.in	2024-04-20 23:41:06.157311845 +0000
-+++ -	2024-04-20 23:43:52.830059515 +0000
-@@ -377,7 +377,7 @@
- 
- .PHONY: bootstrap-all actual-all advice-on-failure sanity-check
- 
--actual-all: ${SUBDIR} info $(gsettings_SCHEMAS:.xml=.valid) src-depending-on-lisp
-+actual-all: ${SUBDIR} $(gsettings_SCHEMAS:.xml=.valid) src-depending-on-lisp
- 
- # ADVICE-ON-FAILURE-BEGIN:all
- # You could try to:
-@@ -698,7 +698,7 @@
- ## work correctly, and therefore no idea when tar can be replaced.
- ## See also these comments from 2004 about cp -r working fine:
- ## https://lists.gnu.org/r/autoconf-patches/2004-11/msg00005.html
--install-arch-indep: lisp install-info install-man ${INSTALL_ARCH_INDEP_EXTRA}
-+install-arch-indep: lisp install-man ${INSTALL_ARCH_INDEP_EXTRA}
- 	umask 022 && $(MKDIR_P) "$(DESTDIR)$(includedir)"
- 	$(INSTALL_DATA) src/emacs-module.h "$(DESTDIR)$(includedir)/emacs-module.h"
- 	-set ${COPYDESTS} ; \
-@@ -1151,8 +1151,7 @@
- srcdir_doc_info_dir_inputs = \
-   ${srcdir}/doc/emacs/emacs.texi \
-   ${srcdir}/doc/lispintro/emacs-lisp-intro.texi \
--  ${srcdir}/doc/lispref/elisp.texi \
--  $(addprefix ${srcdir}/doc/misc/,${texi_misc})
-+  ${srcdir}/doc/lispref/elisp.texi
- info_dir_inputs = \
-   ../build-aux/dir_top \
-   $(subst ${srcdir}/doc/,,${srcdir_doc_info_dir_inputs})
-@@ -1167,7 +1166,9 @@
- ## FIXME it would be faster to use the install-info program if we have it,
- ## but then we would need to depend on ${INFOS}, which would
- ## slow down parallelization.
--${srcdir}/info/dir: ${info_dir_deps}
-+./info/dir:
-+	echo "this breaks the makefile"
-+	exit 1
- 	$(AM_V_GEN)${MKDIR_P} ${srcdir}/info
- 	$(AM_V_at)(cd ${srcdir}/doc && \
- 	 AWK='${AWK}' ../build-aux/make-info-dir ${info_dir_inputs} \
---- emacs-29.3/src/pdumper.c	2024-01-06 12:56:31.000000000 +0000
-+++ -	2024-08-17 02:34:10.096033224 +0000
-@@ -49,6 +49,10 @@
- # include "dmpstruct.h"
+ /* This is not used on MS Windows.  */
+@@ -238,7 +238,7 @@
+     }
  #endif
  
-+#ifdef __COSMOPOLITAN__
-+#include "cosmo.h"
-+#endif
-+
- /*
-   TODO:
+-  if (sys_faccessat (AT_FDCWD, file, amode, AT_EACCESS) == 0)
++  if (emacs_sys_faccessat (AT_FDCWD, file, amode, AT_EACCESS) == 0)
+     return true;
  
-@@ -4869,7 +4873,7 @@
- #if defined CYGWIN || VM_SUPPORTED == VM_MS_WINDOWS || defined _AIX
-   return true;
- #else
--  return false;
-+  return IsWindows();
+ #ifdef CYGWIN
+@@ -2396,7 +2396,7 @@
+   if (already_exists)
+     {
+       struct stat out_st;
+-      if (sys_fstat (ofd, &out_st) != 0)
++      if (emacs_sys_fstat (ofd, &out_st) != 0)
+ 	report_file_error ("Output file status", newname);
+       if (st.st_dev == out_st.st_dev && st.st_ino == out_st.st_ino)
+ 	report_file_errno ("Input and output files are the same",
+@@ -3096,7 +3096,7 @@
+ 
+   encoded_filename = ENCODE_FILE (absname);
+ 
+-  if (sys_faccessat (AT_FDCWD, SSDATA (encoded_filename), R_OK,
++  if (emacs_sys_faccessat (AT_FDCWD, SSDATA (encoded_filename), R_OK,
+ 		     AT_EACCESS) != 0)
+     report_file_error (SSDATA (string), filename);
+ 
+@@ -3213,7 +3213,7 @@
+ {
+ #ifdef DOS_NT
+   /* This is cheaper than 'stat'.  */
+-  bool retval = sys_faccessat (AT_FDCWD, SSDATA (file),
++  bool retval = emacs_sys_faccessat (AT_FDCWD, SSDATA (file),
+ 			       D_OK, AT_EACCESS) == 0;
+   if (!retval && errno == EACCES)
+     errno = ENOTDIR;	/* like the non-DOS_NT branch below does */
+@@ -5718,7 +5718,7 @@
+   modtime = invalid_timespec ();
+   if (visiting)
+     {
+-      if (sys_fstat (desc, &st) == 0)
++      if (emacs_sys_fstat (desc, &st) == 0)
+ 	modtime = get_stat_mtime (&st);
+       else
+ 	ok = 0, save_errno = errno;
+--- emacs-31.1/src/image.c
++++ emacs-31.1/src/image.c
+@@ -4500,7 +4500,7 @@
+       specpdl_ref count = SPECPDL_INDEX ();
+       record_unwind_protect_ptr (fclose_unwind, fp);
+ 
+-      if (sys_fstat (fileno (fp), &st) == 0
++      if (emacs_sys_fstat (fileno (fp), &st) == 0
+ 	  && 0 <= st.st_size && st.st_size < min (PTRDIFF_MAX, SIZE_MAX))
+ 	{
+ 	  /* Report an error if we read past the purported EOF.
+@@ -9942,7 +9942,7 @@
+ 
+ 	    fd = emacs_open (SSDATA (encoded_file), O_RDONLY,
+ 			     0);
+-	    if (!sys_fstat (fd, &st))
++	    if (!emacs_sys_fstat (fd, &st))
+ 	      byte_size = st.st_size;
+ 	    emacs_close (fd);
+ 	  }
+--- emacs-31.1/src/lisp.h
++++ emacs-31.1/src/lisp.h
+@@ -5301,9 +5301,9 @@
+ extern AVOID emacs_abort (void) NO_INLINE;
+ extern int emacs_fstatat (int, char const *, void *, int);
+ #ifdef HAVE_SYS_STAT_H
+-extern int sys_fstat (int, struct stat *);
++extern int emacs_sys_fstat (int, struct stat *);
  #endif
+-extern int sys_faccessat (int, const char *, int, int);
++extern int emacs_sys_faccessat (int, const char *, int, int);
+ #if !(defined HAVE_ANDROID && !defined ANDROID_STUBIFY)
+ extern int emacs_openat (int, char const *, int, int);
+ #endif
+--- emacs-31.1/src/lread.c
++++ emacs-31.1/src/lread.c
+@@ -64,7 +64,7 @@
+ #define lread_fd_cmp(n) (fd == (n))
+ #define lread_fd_p	(fd >= 0)
+ #define lread_close	emacs_close
+-#define lread_fstat	sys_fstat
++#define lread_fstat	emacs_sys_fstat
+ #define lread_read_quit	emacs_read_quit
+ #define lread_lseek	lseek
+ 
+@@ -1617,7 +1617,7 @@
+ 
+   if (eln_fd > 0)
+     {
+-      if (sys_fstat (eln_fd, &eln_st) || S_ISDIR (eln_st.st_mode))
++      if (emacs_sys_fstat (eln_fd, &eln_st) || S_ISDIR (eln_st.st_mode))
+ 	emacs_close (eln_fd);
+       else
+ 	{
+@@ -1914,7 +1914,7 @@
+ 		fd = -1;
+ 		if (INT_MAX < XFIXNAT (predicate))
+ 		  last_errno = EINVAL;
+-		else if (sys_faccessat (AT_FDCWD, pfn, XFIXNAT (predicate),
++		else if (emacs_sys_faccessat (AT_FDCWD, pfn, XFIXNAT (predicate),
+ 					AT_EACCESS)
+ 			 == 0)
+ 		  {
+@@ -1935,7 +1935,7 @@
+                     it.  Only open the file when we are sure that it
+                     exists.  */
+ #ifdef WINDOWSNT
+-                if (sys_faccessat (AT_FDCWD, pfn, R_OK, AT_EACCESS))
++                if (emacs_sys_faccessat (AT_FDCWD, pfn, R_OK, AT_EACCESS))
+                   fd = -1;
+                 else
+ #endif
+@@ -1971,7 +1971,7 @@
+ 		  }
+ 		else
+ 		  {
+-		    int err = (sys_fstat (fd, &st) != 0 ? errno
++		    int err = (emacs_sys_fstat (fd, &st) != 0 ? errno
+ 			       : S_ISDIR (st.st_mode) ? EISDIR : 0);
+ 		    if (err)
+ 		      {
+--- emacs-31.1/src/pdumper.c
++++ emacs-31.1/src/pdumper.c
+@@ -5659,7 +5659,7 @@
+     }
+ 
+   err = PDUMPER_LOAD_FILE_NOT_FOUND;
+-  if (sys_fstat (dump_fd, &stat) < 0)
++  if (emacs_sys_fstat (dump_fd, &stat) < 0)
+     goto out;
+ 
+   err = PDUMPER_LOAD_BAD_FILE_TYPE;
+--- emacs-31.1/src/process.c
++++ emacs-31.1/src/process.c
+@@ -883,7 +883,7 @@
+ 
+ 	    /* Check to make certain that both sides are available.
+ 	       This avoids a nasty yet stupid bug in rlogins.  */
+-	    if (sys_faccessat (AT_FDCWD, pty_name,
++	    if (emacs_sys_faccessat (AT_FDCWD, pty_name,
+ 			       R_OK | W_OK, AT_EACCESS) != 0)
+ 	      {
+ 		emacs_close (fd);
+--- emacs-31.1/src/sysdep.c
++++ emacs-31.1/src/sysdep.c
+@@ -2449,7 +2449,7 @@
+ #endif
+ 
+ int
+-sys_fstat (int fd, struct stat *statb)
++emacs_sys_fstat (int fd, struct stat *statb)
+ {
+ #if !(defined HAVE_ANDROID && !defined ANDROID_STUBIFY)
+   return fstat (fd, statb);
+@@ -2459,7 +2459,7 @@
  }
-
---- emacs-29.3/src/keyboard.c	2024-01-06 12:56:31.000000000 +0000
-+++ -	2025-11-30 06:14:34.415308277 +0000
-@@ -12042,7 +12042,7 @@
+ 
+ int
+-sys_faccessat (int fd, const char *pathname, int mode, int flags)
++emacs_sys_faccessat (int fd, const char *pathname, int mode, int flags)
+ {
+ #if !(defined HAVE_ANDROID && !defined ANDROID_STUBIFY)
+   return faccessat (fd, pathname, mode, flags);
+--- emacs-31.1/src/keyboard.c
++++ emacs-31.1/src/keyboard.c
+@@ -13268,7 +13268,7 @@
  /* Use interrupt input by default, if it works and noninterrupt input
     has deficiencies.  */
  
